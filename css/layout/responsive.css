@@ -76,31 +76,6 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .system-tab__name {
-        font-size: 0.96rem;
-    }
-
-    /* Stack the service artwork and copy on smaller screens. */
-    .system-panel {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 28px;
-    }
-
-    .system-panel__media {
-        display: block;
-        margin-inline-start: 0;
-        width: 100%;
-        max-width: 600px;
-        justify-self: center;
-    }
-
-    .system-panel__media img { object-fit: contain; }
-
-    .work-grid[data-count="3"] .work-card:first-child,
-    .work-grid[data-count="5"] .work-card:first-child {
-        grid-column: auto;
-    }
-
 }
 
 @media (max-width: 720px) {
@@ -231,7 +206,6 @@
     }
 
     .method-list,
-    .systems-tabs,
     .work-grid,
     .fit-list,
     .intro-section .hero-copy,
@@ -271,26 +245,15 @@
     }
 
     .method-card,
-    .work-card,
     .fit-item {
         background: rgba(10, 10, 10, 0.74);
     }
 
-    .method-list,
-    .work-grid {
+    .method-list {
         grid-template-columns: 1fr;
     }
 
-    .system-panel__headline {
-        max-width: none;
-    }
-
-    .system-panel__body {
-        font-size: 1rem;
-    }
-
-    .method-card,
-    .work-card {
+    .method-card {
         min-height: 0;
     }
 
@@ -298,15 +261,34 @@
         margin-bottom: 28px;
     }
 
-    .system-tab__name {
-        font-size: 0.98rem;
+    /* Phones: one panel split by hairlines instead of 20 separate cards. Four columns
+       fit the 20 logos in five full rows. */
+    .experience-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius-md);
+        background: rgba(10, 10, 10, 0.48);
+        overflow: hidden;
     }
 
-    .logo-tile {
-        flex: 0 0 148px;
-        width: 148px;
-        height: 96px;
-        padding: 16px;
+    .experience-grid__item {
+        height: 64px;
+        padding: 10px 8px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        backdrop-filter: none;
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .experience-grid__item:nth-child(4n) { border-right: 0; }
+    .experience-grid__item:nth-last-child(-n + 4) { border-bottom: 0; }
+
+    .experience-grid__item img {
+        height: calc(var(--logo-h, 28px) * 0.62);
+        max-width: 88%;
     }
 
     .site-footer {
@@ -347,7 +329,7 @@
 @media (max-width: 1099px) {
     .hero-section .hero-copy { width: 100%; max-width: 740px; }
     .hero-section { min-height: auto; padding-top: calc(var(--header-height) + 54px); }
-    .featured-section, .faq-section { gap: 36px; }
+    .faq-section { gap: 36px; }
 }
 @media (max-width: 720px) {
     .hero-section { padding-top: calc(var(--header-height) + 30px); padding-bottom: 32px; }
@@ -358,11 +340,8 @@
     .hero-section .partner-badge { width: 140px; }
     .hero-note { font-size: 0.75rem; margin-bottom: 18px; }
     .proof-section { padding-top: 28px; padding-bottom: 28px; }
-    .featured-section, .faq-section { grid-template-columns: 1fr; gap: 28px; }
-    .featured-results { grid-template-columns: 1fr 1fr; gap: 20px; }
-    .featured-results strong { font-size: clamp(2.4rem, 9vw, 3.4rem); }
-    .featured-results span { font-size: 0.8rem; line-height: 1.5; }
-    .featured-section, .systems-section, .work-section, .method-section, .faq-section, .fit-section { padding-top: 60px; padding-bottom: 40px; }
+    .faq-section { grid-template-columns: 1fr; gap: 28px; }
+    .systems-section, .work-section, .method-section, .faq-section, .fit-section { padding-top: 60px; padding-bottom: 40px; }
 }
 
 @media (max-width: 1099px) {
@@ -388,24 +367,9 @@
     .hero-art-space { height: 300px; }
     .hero-art__top { font-size: .68rem; }
     .hero-art__orbit { width: 210px; }
-    .featured-section h2, .section-heading h2, #fit h2 { font-size: 2rem; line-height: 1.1; letter-spacing: -.025em; }
+    .section-heading h2, #fit h2 { font-size: 2rem; line-height: 1.1; letter-spacing: -.025em; }
     .section-heading > p { font-size: .94rem; line-height: 1.6; }
-    .systems-tabs__list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; }
-    .system-tab { margin: 0; padding: 14px 10px; border: 1px solid var(--color-line); border-radius: 8px; min-height: 54px; align-items: center; }
-    .system-tab__name { white-space: normal; font-size: .84rem; }
-    .system-tab__index { display: none; }
-    .system-tab[aria-selected='true'] { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.5); }
-    .systems-tabs__panels { margin-top: 22px; }
-    .system-panel { gap: 22px; }
-    .system-panel:not(.is-active) { display: none; }
-    .system-panel__headline { font-size: 1.6rem; }
-    .system-panel__body { font-size: .95rem; margin-bottom: 18px; }
-    .system-panel__tags { gap: 6px; }
-    .system-panel__tags li { font-size: .7rem; padding: 6px 9px; }
-    .work-card { padding: 22px; }
-    .work-card__title { font-size: 1.5rem; line-height: 1.16; }
-    .work-card__summary { font-size: .9rem; line-height: 1.6; }
-    .work-grid:not(.is-expanded) .work-card:nth-child(n+3) { display: none; }
+    .work-grid:not(.is-expanded) .story:nth-child(n+3) { display: none; }
     .work-more { display: flex; justify-content: center; margin-top: 18px; }
     .method-list { gap: 0; }
     .method-card { display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 8px 14px; padding: 24px 0; border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; background: transparent; }
@@ -423,55 +387,70 @@
     .fit-item { padding: 18px; font-size: .9rem; line-height: 1.55; }
 }
 
-/* The mobile sculpture sits beside the actions, never in a separate lower section. */
+/* Mobile hero: statement, lede, actions, then the sculpture, then partner marks.
+   .hero-cta-art is the empty slot Effects.js measures for the rope under 1100px. */
 @media (max-width: 1099px) {
-    .hero-section { display: block; }
+    .hero-section { display: block; min-height: 0; }
     .hero-section .hero-art-space { display: none; }
-    .hero-section .hero-actions { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding-inline-end: 100px; max-width: 480px; min-height: 140px; align-content: center; }
-    .hero-cta-art { display: block; position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); width: 84px; height: 170px; pointer-events: none; }
-    .hero-section .hero-actions .button { width: 100%; white-space: normal; text-align: center; justify-content: center; }
-}
-@media (max-width: 390px) {
-    .hero-section .hero-actions { padding-inline-end: 78px; }
-    .hero-cta-art { width: 66px; height: 150px; }
-    .hero-section .hero-actions .button { padding-inline: 12px; font-size: .85rem; }
-}
-
-/* Place the mobile sculpture directly above the full-width actions. */
-@media (max-width: 1099px) {
+    .hero-section h1 { font-size: clamp(2.9rem, 11vw, 4.6rem); max-width: 12ch; }
     .hero-section .hero-actions {
-        padding-inline-end: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 18px 24px;
+        margin-top: 32px;
+        padding: 0;
         min-height: 0;
     }
-
     .hero-cta-art {
+        display: block;
         position: relative;
-        inset: auto;
-        top: auto;
-        transform: none;
-        width: 150px;
-        height: 170px;
-        justify-self: center;
-        margin-bottom: 12px;
+        order: 3;
+        flex: 0 0 100%;
+        height: 300px;
+        margin-top: 8px;
+        pointer-events: none;
+    }
+    .hero-section .hero-partner { margin-top: 8px; }
+}
+
+@media (max-width: 640px) {
+    .hero-section .hero-actions .button--primary { flex: 1 1 100%; justify-content: center; text-align: center; }
+    .hero-section .hero-actions .hero-link { margin-inline: auto; }
+    .hero-cta-art { height: 250px; }
+    .hero-section .partner-badge { width: 112px; }
+}
+
+@media (min-width: 721px) and (max-width: 1040px) {
+    .experience-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Case study tiles: one per row below 900px; the featured tile drops its side scrim. */
+@media (max-width: 900px) {
+    .work-grid { grid-template-columns: 1fr; gap: 16px; }
+    .story, .story--featured { min-height: 520px; border-radius: 22px; }
+    .story--featured .story__content { justify-content: flex-end; max-width: none; padding: 44px 48px; }
+    .story--featured::after,
+    body[data-language='ar'] .story--featured::after {
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 40%, rgba(0, 0, 0, 0.1) 72%);
     }
 }
-
-@media (max-width: 1099px) {
-    .hero-cta-art { width: min(100%, 330px); height: 230px; }
-    .hero-cta-art .connector-label { font-size: .62rem; padding: 7px 8px; gap: 5px; }
-    .hero-cta-art .connector-label--documents { left: 16%; }
-    .hero-cta-art .connector-label--crm { left: 86%; }
-    .hero-cta-art .connector-label--email { left: 16%; }
-    .hero-cta-art .connector-label--approvals,
-    .hero-cta-art [data-connector='3'] { display: none; }
+@media (max-width: 640px) {
+    .story, .story--featured { min-height: 480px; }
+    .story__content, .story--featured .story__content { padding: 28px 24px; }
+    .story__title, .story--featured .story__title { font-size: 1.75rem; }
+    .story__metric strong, .story--featured .story__metric strong { font-size: 2.2rem; }
 }
 
-@media (max-width: 1099px) {
-    .hero-cta-art { height: 260px; }
-    .hero-cta-art .connector-label--inventory,
-    .hero-cta-art .connector-label--renewals,
-    .hero-cta-art [data-connector='6'],
-    .hero-cta-art [data-connector='7'] { display: none; }
-    .hero-cta-art .connector-label--claims { left: 35%; }
-    .hero-cta-art .connector-label--onboarding { left: 67.5%; }
+/* What We Build: two tiles per row on desktop, one per row below that. */
+@media (max-width: 900px) {
+    .service-grid { grid-template-columns: 1fr; gap: 16px; }
+    .service-tile { min-height: 0; border-radius: 22px; }
+    .service-tile__media { flex: none; min-height: 0; aspect-ratio: 3 / 2; }
+    .service-tile--diagram .service-tile__media { margin: 8px 16px 16px; }
+}
+@media (max-width: 640px) {
+    .service-tile__copy { padding: 28px 24px 0; }
+    .service-tile__title { font-size: 1.75rem; }
+    .service-tile__sub { font-size: 0.95rem; }
 }

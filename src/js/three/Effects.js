@@ -203,7 +203,7 @@ export class Effects {
         const visibleHeight = 2 * CAMERA_TO_RIG_DISTANCE * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV_DEGREES / 2));
         const x = rect ? this.worldXAtViewportFraction((rect.left + rect.width / 2) / window.innerWidth) : this.measureResolvedX();
         const y = rect ? (0.5 - (rect.top + rect.height * 0.46) / window.innerHeight) * visibleHeight : 0;
-        const available = rect ? (mobile ? Math.min(rect.height * 0.72, rect.width * 1.6) : Math.min(rect.height * 0.66, rect.width * 0.9)) : 280;
+        const available = rect ? (mobile ? Math.min(rect.height * 0.9, rect.width * 1.6) : Math.min(rect.height * 0.8, rect.width * 1.05)) : 280;
         const scale = available / window.innerHeight * visibleHeight / 9.2;
         return {
             tangled: { x, y, scale },

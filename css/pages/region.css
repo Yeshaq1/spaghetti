@@ -1,0 +1,43 @@
+/* Region landing pages (/ai-agency/*): the case-study long-form shell, plus the homepage
+   story tiles and FAQ. Only the joins between those pieces live here. */
+
+.region-page__actions {
+    margin-top: 40px;
+}
+
+.region-page .cs-hero__title {
+    max-width: 18ch;
+}
+
+.region-page .cs-points .cs-point__title {
+    font-size: 1.05rem;
+}
+
+.region-page__heading {
+    margin: 0 0 40px;
+    font-size: clamp(2.2rem, 3.6vw, 3.7rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+}
+
+.region-page__work {
+    padding: clamp(72px, 9vw, 128px) 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.region-page__faq {
+    display: block;
+    padding: clamp(72px, 9vw, 128px) 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.region-page__faq .faq-list {
+    max-width: 860px;
+}
+
+@media (max-width: 900px) {
+    .region-page__work .work-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

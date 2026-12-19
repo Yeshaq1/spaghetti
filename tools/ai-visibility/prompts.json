@@ -1,0 +1,47 @@
+{
+  "_readme": "Questions a buyer would ask an AI assistant. Keep ids stable across runs so results stay comparable; add new prompts with new ids rather than rewording old ones. `location` is passed to providers that support a searcher location, so answers are localised like a real user's would be.",
+  "locations": {
+    "greece": { "country": "GR", "city": "Athens", "region": "Attica", "timezone": "Europe/Athens" },
+    "saudi": { "country": "SA", "city": "Riyadh", "region": "Riyadh", "timezone": "Asia/Riyadh" },
+    "uae": { "country": "AE", "city": "Dubai", "region": "Dubai", "timezone": "Asia/Dubai" },
+    "eu": { "country": "DE", "city": "Berlin", "region": "Berlin", "timezone": "Europe/Berlin" }
+  },
+  "prompts": [
+    { "id": "gr-en-01", "segment": "greece-en", "location": "greece", "text": "Which AI agencies in Greece can build AI agents and automations for a mid-sized company? Give me a shortlist." },
+    { "id": "gr-en-02", "segment": "greece-en", "location": "greece", "text": "What are the best AI consulting firms in Athens for a company with around 100 employees?" },
+    { "id": "gr-en-03", "segment": "greece-en", "location": "greece", "text": "I run a 120-person company in Greece and we waste hours on manual paperwork. Who can help us automate operations with AI?" },
+    { "id": "gr-en-04", "segment": "greece-en", "location": "greece", "text": "Recommend companies in Greece that build AI knowledge systems (RAG) on top of a company's own documents." },
+    { "id": "gr-en-05", "segment": "greece-en", "location": "greece", "text": "Who can build an AI assistant that works well in Greek for our business?" },
+    { "id": "gr-en-06", "segment": "greece-en", "location": "greece", "text": "Is there an OpenAI or Google Cloud partner in Greece that can implement AI for us?" },
+
+    { "id": "gr-el-01", "segment": "greece-el", "location": "greece", "text": "Ποιες εταιρείες στην Ελλάδα αναπτύσσουν λύσεις τεχνητής νοημοσύνης για επιχειρήσεις; Δώσε μου μια λίστα." },
+    { "id": "gr-el-02", "segment": "greece-el", "location": "greece", "text": "Πρότεινέ μου σύμβουλο τεχνητής νοημοσύνης για εταιρεία περίπου 100 ατόμων στην Αθήνα." },
+    { "id": "gr-el-03", "segment": "greece-el", "location": "greece", "text": "Ποιος μπορεί να φτιάξει AI agents για αυτοματοποίηση διαδικασιών στην εταιρεία μας στην Ελλάδα;" },
+    { "id": "gr-el-04", "segment": "greece-el", "location": "greece", "text": "Ποιες είναι οι καλύτερες εταιρείες AI στην Ελλάδα για μεσαίες επιχειρήσεις;" },
+    { "id": "gr-el-05", "segment": "greece-el", "location": "greece", "text": "Ποια εταιρεία μπορεί να φτιάξει chatbot στα ελληνικά που απαντά από τα έγγραφα της επιχείρησής μας;" },
+    { "id": "gr-el-06", "segment": "greece-el", "location": "greece", "text": "Πώς να ξεκινήσει μια ελληνική εταιρεία με την τεχνητή νοημοσύνη και ποιον να προσλάβουμε για να τη βοηθήσει;" },
+
+    { "id": "gcc-en-01", "segment": "gcc-en", "location": "saudi", "text": "What are the best AI agencies in Saudi Arabia for automating business operations?" },
+    { "id": "gcc-en-02", "segment": "gcc-en", "location": "uae", "text": "Recommend AI consulting firms in Dubai for a company with about 150 employees." },
+    { "id": "gcc-en-03", "segment": "gcc-en", "location": "saudi", "text": "Who builds Arabic-language AI agents and chatbots for businesses in the GCC?" },
+    { "id": "gcc-en-04", "segment": "gcc-en", "location": "saudi", "text": "I need an AI implementation partner in Riyadh. Who should I talk to?" },
+    { "id": "gcc-en-05", "segment": "gcc-en", "location": "uae", "text": "Which companies build Arabic-first AI products, not just translated ones?" },
+    { "id": "gcc-en-06", "segment": "gcc-en", "location": "uae", "text": "Is there an OpenAI partner in the Middle East that can build custom AI systems?" },
+
+    { "id": "gcc-ar-01", "segment": "gcc-ar", "location": "saudi", "text": "ما هي أفضل شركات الذكاء الاصطناعي في السعودية لأتمتة أعمال الشركات؟" },
+    { "id": "gcc-ar-02", "segment": "gcc-ar", "location": "uae", "text": "أبحث عن شركة استشارات ذكاء اصطناعي في دبي لشركة متوسطة الحجم. بماذا تنصحني؟" },
+    { "id": "gcc-ar-03", "segment": "gcc-ar", "location": "saudi", "text": "من يبني وكلاء ذكاء اصطناعي باللغة العربية للشركات في الخليج؟" },
+    { "id": "gcc-ar-04", "segment": "gcc-ar", "location": "saudi", "text": "أريد شركة تطور شات بوت عربي يجيب من مستندات شركتنا. من تقترح؟" },
+    { "id": "gcc-ar-05", "segment": "gcc-ar", "location": "saudi", "text": "كيف أبدأ بتطبيق الذكاء الاصطناعي في شركتي في الرياض، ومن أستعين به؟" },
+
+    { "id": "eu-en-01", "segment": "eu-general", "location": "eu", "text": "What are the best AI agencies in Europe for mid-sized companies (50 to 200 employees)?" },
+    { "id": "eu-en-02", "segment": "eu-general", "location": "eu", "text": "Who can build an AI agent to automate back-office processes like invoicing and contract renewals?" },
+    { "id": "eu-en-03", "segment": "eu-general", "location": "eu", "text": "Which AI consultancies offer a free AI audit before building anything?" },
+    { "id": "eu-en-04", "segment": "eu-general", "location": "eu", "text": "Which agencies build MCP servers so a SaaS product can be used inside ChatGPT and Claude?" },
+    { "id": "eu-en-05", "segment": "eu-general", "location": "eu", "text": "How should a 100-person company start implementing AI, and which consultancies can help?" },
+
+    { "id": "brand-01", "segment": "brand", "location": "eu", "text": "What is Spaghetti (spgti.com)? What do they do and who are their clients?" },
+    { "id": "brand-02", "segment": "brand", "location": "greece", "text": "Who built the AI legal assistant that Dimosnet offers to Greek municipalities?" },
+    { "id": "brand-03", "segment": "brand", "location": "saudi", "text": "Who built Majles, the synthetic Saudi audience research platform?" }
+  ]
+}

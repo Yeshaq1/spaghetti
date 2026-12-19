@@ -1,9 +1,12 @@
-import { COPY, CLIENT_LOGOS, SYSTEM_LOGOS, CALENDAR_URL, CASE_STUDIES } from './content.js';
+import { COPY, EXPERIENCE_LOGOS, CALENDAR_URL, CASE_STUDIES } from './content.js';
+import { escapeHtml, methodStepsHtml, systemsHtml, logosHtml, caseStudyCardsHtml, fitListHtml, faqHtml } from './render.js';
 import { SceneManager } from './core/SceneManager.js';
 import { ScrollManager } from './core/ScrollManager.js';
 import { Effects } from './three/Effects.js';
 
-const SUPPORTED_LANGUAGES = ['en'];
+// The server picks the language from the URL (/ for English, /ar/ for Arabic) and marks
+// it on <html lang>, so every language has its own crawlable address.
+const SUPPORTED_LANGUAGES = ['en', 'ar'];
 const DEFAULT_LANGUAGE = 'en';
 
 class App {
@@ -54,12 +57,8 @@ class App {
     }
 
     getInitialLanguage() {
-        const storedLanguage = window.localStorage.getItem('spaghetti-language');
-        if (SUPPORTED_LANGUAGES.includes(storedLanguage)) {
-            return storedLanguage;
-        }
-
-        return DEFAULT_LANGUAGE;
+        const pageLanguage = document.documentElement.lang;
+        return SUPPORTED_LANGUAGES.includes(pageLanguage) ? pageLanguage : DEFAULT_LANGUAGE;
     }
 
     get copy() {
@@ -104,7 +103,7 @@ class App {
         this.renderCaseStudies(copy.work);
         this.renderFitList(copy.fit.items);
         const faq = document.getElementById('faq-list');
-        if (faq) faq.innerHTML = copy.faq.items.map(item => `<details><summary>${this.escapeHtml(item.question)}</summary><p>${this.escapeHtml(item.answer)}</p></details>`).join('');
+        if (faq) faq.innerHTML = faqHtml(copy.faq.items);
         this.updateMenuButton(false);
 
         if (this.scrollManager) {
@@ -121,265 +120,48 @@ class App {
         }, source);
     }
 
+    // The server already wrote this markup into the page for crawlers; rendering it again
+    // here keeps the page correct when content.js changes without a server restart.
     renderMethodSteps(steps) {
         const list = document.getElementById('method-list');
-        if (!list) return;
-
-        list.innerHTML = '';
-        steps.forEach((step, index) => {
-            const item = document.createElement('li');
-            item.className = step.flag ? 'method-card method-card--flagged' : 'method-card';
-            const flagMarkup = step.flag
-                ? `<span class="method-card__flag">${this.escapeHtml(step.flag)}</span>`
-                : '';
-            item.innerHTML = `
-                <span class="method-card__number">${String(index + 1).padStart(2, '0')}</span>
-                ${flagMarkup}
-                <h3>${this.escapeHtml(step.title)}</h3>
-                <p>${this.escapeHtml(step.text)}</p>
-            `;
-            list.appendChild(item);
-        });
+        if (list) list.innerHTML = methodStepsHtml(steps);
     }
 
-    // Tabbed capability index: one area's detail at a time, so the section stops being a
-    // wall of parallel cards. Tab list is the navigation; the panel carries claim + proof.
     renderSystems(items) {
-        const tablist = document.getElementById('systems-tablist');
-        const panels = document.getElementById('systems-panels');
-        if (!tablist || !panels) return;
-
-        tablist.innerHTML = '';
-        panels.innerHTML = '';
-
-        items.forEach((item, index) => {
-            const id = `system-${index}`;
-            const selected = index === 0;
-
-            const tab = document.createElement('button');
-            tab.type = 'button';
-            tab.className = 'system-tab';
-            tab.id = `${id}-tab`;
-            tab.setAttribute('role', 'tab');
-            tab.setAttribute('aria-controls', `${id}-panel`);
-            tab.setAttribute('aria-selected', String(selected));
-            tab.tabIndex = selected ? 0 : -1;
-            tab.innerHTML = `
-                <span class="system-tab__index">${String(index + 1).padStart(2, '0')}</span>
-                <span class="system-tab__name">${this.escapeHtml(item.area)}</span>
-            `;
-            tablist.appendChild(tab);
-
-            const tags = Array.isArray(item.tags) ? item.tags : [];
-            const tagsMarkup = tags
-                .map((tag) => `<li>${this.escapeHtml(tag)}</li>`)
-                .join('');
-
-            // A few client marks per area, from the shared index-keyed list.
-            const logos = (SYSTEM_LOGOS[index] || [])
-                .map((name) => CLIENT_LOGOS.find((logo) => logo.name === name))
-                .filter(Boolean);
-            const logosMarkup = logos.length
-                ? `<ul class="system-panel__logos">${logos
-                      .map(
-                          (logo) =>
-                              `<li><img src="${this.escapeHtml(logo.src)}" alt="${this.escapeHtml(
-                                  logo.name
-                              )}" loading="lazy"></li>`
-                      )
-                      .join('')}</ul>`
-                : '';
-
-            const panel = document.createElement('div');
-            panel.className = 'system-panel';
-            panel.id = `${id}-panel`;
-            panel.setAttribute('role', 'tabpanel');
-            panel.setAttribute('aria-labelledby', `${id}-tab`);
-            panel.classList.toggle('is-active', selected);
-            // Media is optional: if the file is not in place yet the figure removes itself
-            // and the copy takes the full width, so a missing gif never leaves a dead frame.
-            const mediaMarkup = item.media
-                ? `<figure class="system-panel__media${item.media.blend === 'soft' ? ' system-panel__media--soft' : ''}">
-                        <img src="${this.escapeHtml(item.media.src)}" alt="${this.escapeHtml(item.media.alt || '')}" loading="lazy" decoding="async">
-                    </figure>`
-                : '';
-
-            panel.innerHTML = `
-                <div class="system-panel__copy">
-                    <h3 class="system-panel__headline">${this.escapeHtml(item.headline)}</h3>
-                    <p class="system-panel__body">${this.escapeHtml(item.text)}</p>
-                    <ul class="system-panel__tags">${tagsMarkup}</ul>
-                    ${logosMarkup}
-                </div>
-                ${mediaMarkup}
-            `;
-
-            const image = panel.querySelector('.system-panel__media img');
-            if (image) {
-                image.addEventListener('error', () => {
-                    const figure = image.closest('.system-panel__media');
-                    if (figure) figure.remove();
-                    panel.classList.add('system-panel--no-media');
-                });
-            }
-
-            panels.appendChild(panel);
-        });
-
-        this.bindSystemTabs(tablist, panels);
-        this.preloadSystemArtwork(panels);
-    }
-
-    preloadSystemArtwork(panels) {
-        // Hidden mobile panels do not trigger native lazy loading. Warm their
-        // actual images after the initial load, without competing with the hero.
-        const preload = () => {
-            panels.querySelectorAll('.system-panel__media img').forEach(image => {
-                if (!image.isConnected) return;
-                image.fetchPriority = 'low';
-                image.loading = 'eager';
-                // Decode ahead of tab selection; the existing error handler
-                // still removes a missing asset and restores the text layout.
-                if (typeof image.decode === 'function') image.decode().catch(() => {});
-            });
-        };
-        const schedule = () => {
-            if ('requestIdleCallback' in window) {
-                window.requestIdleCallback(preload, { timeout: 1500 });
-            } else {
-                window.setTimeout(preload, 200);
-            }
-        };
-        if (document.readyState === 'complete') schedule();
-        else window.addEventListener('load', schedule, { once: true });
-    }
-
-    bindSystemTabs(tablist, panels) {
-        const tabs = Array.from(tablist.querySelectorAll('.system-tab'));
-        const views = Array.from(panels.querySelectorAll('.system-panel'));
-
-        const select = (index, focus) => {
-            // An early click should not wait for the background preload.
-            const image = views[index].querySelector('.system-panel__media img');
-            if (image) {
-                image.fetchPriority = 'high';
-                image.loading = 'eager';
-            }
-            tabs.forEach((tab, i) => {
-                const active = i === index;
-                tab.setAttribute('aria-selected', String(active));
-                tab.tabIndex = active ? 0 : -1;
-                views[i].classList.toggle('is-active', active);
-            });
-            if (focus) tabs[index].focus();
-        };
-
-        tabs.forEach((tab, index) => {
-            tab.addEventListener('click', () => select(index, false));
-            tab.addEventListener('keydown', (event) => {
-                const isRtl = document.documentElement.dir === 'rtl';
-                const forward = isRtl ? 'ArrowLeft' : 'ArrowRight';
-                const back = isRtl ? 'ArrowRight' : 'ArrowLeft';
-
-                if (event.key === 'ArrowDown' || event.key === forward) {
-                    event.preventDefault();
-                    select((index + 1) % tabs.length, true);
-                } else if (event.key === 'ArrowUp' || event.key === back) {
-                    event.preventDefault();
-                    select((index - 1 + tabs.length) % tabs.length, true);
-                } else if (event.key === 'Home') {
-                    event.preventDefault();
-                    select(0, true);
-                } else if (event.key === 'End') {
-                    event.preventDefault();
-                    select(tabs.length - 1, true);
-                }
-            });
+        const grid = document.getElementById('systems-grid');
+        if (!grid) return;
+        grid.innerHTML = systemsHtml(items);
+        // A missing picture should not leave an empty frame.
+        grid.querySelectorAll('.service-tile__media img').forEach((img) => {
+            img.addEventListener('error', () => img.closest('.service-tile__media')?.remove());
         });
     }
 
     renderLogos() {
-        const strip = document.getElementById('logo-strip');
-        if (!strip) return;
-
-        strip.innerHTML = '';
-
-        const loopDuplicate = CLIENT_LOGOS.length > 0;
-
-        const appendTile = (logo, decorative) => {
-            const item = document.createElement('div');
-            item.className = 'logo-tile';
-            const alt = decorative ? '' : this.escapeHtml(logo.name);
-            item.innerHTML = `<img src="${logo.src}" alt="${alt}" loading="lazy"${
-                decorative ? ' aria-hidden="true"' : ''
-            }>`;
-            if (decorative) {
-                item.setAttribute('aria-hidden', 'true');
-            }
-            strip.appendChild(item);
-        };
-
-        CLIENT_LOGOS.forEach((logo) => appendTile(logo, false));
-        if (loopDuplicate) {
-            CLIENT_LOGOS.forEach((logo) => appendTile(logo, true));
-        }
+        const grid = document.getElementById('logo-strip');
+        if (!grid) return;
+        grid.innerHTML = logosHtml(EXPERIENCE_LOGOS);
+        // Same optical sizing as the careers wall: wide wordmarks shrink, square marks grow.
+        grid.querySelectorAll('img').forEach((img) => {
+            const size = () => {
+                const aspect = img.naturalWidth / img.naturalHeight || 1;
+                img.style.setProperty('--logo-h', `${Math.round(Math.min(38, Math.max(16, 40 / Math.pow(aspect, 0.4))))}px`);
+            };
+            if (img.complete && img.naturalWidth) size();
+            else img.addEventListener('load', size);
+        });
     }
 
     renderCaseStudies(workCopy) {
         const grid = document.getElementById('work-grid');
         if (!grid) return;
-
-        grid.innerHTML = '';
         grid.dataset.count = String(CASE_STUDIES.length);
-
-        CASE_STUDIES.forEach((study) => {
-            const card = document.createElement('a');
-            card.className = 'work-card';
-            card.href = `/work/${encodeURIComponent(study.slug)}`;
-
-            // Year is deliberately card-free; it still shows in the case study hero meta.
-            const meta = [study.sector].filter(Boolean).map((value) => this.escapeHtml(value));
-            const metricsMarkup = (Array.isArray(study.metrics) ? study.metrics : [])
-                .map(
-                    (metric) => `
-                        <div class="work-card__metric">
-                            <span class="work-card__metric-value">${this.escapeHtml(metric.value)}</span>
-                            <span class="work-card__metric-label">${this.escapeHtml(metric.label)}</span>
-                        </div>
-                    `
-                )
-                .join('');
-
-            const logo = study.logo && study.logo.src
-                ? `<img class="work-card__logo" src="${this.escapeHtml(study.logo.src)}" alt="${this.escapeHtml(study.logo.alt || study.client)}" loading="lazy">`
-                : '';
-
-            card.innerHTML = `
-                ${logo}
-                <p class="work-card__client">
-                    <span>${this.escapeHtml(study.client)}</span>
-                    ${meta.length ? `<span class="work-card__meta">${meta.join(' &middot; ')}</span>` : ''}
-                </p>
-                <h3 class="work-card__title">${this.escapeHtml(study.cardTitle || study.title)}</h3>
-                <p class="work-card__summary">${this.escapeHtml(study.excerpt || study.summary)}</p>
-                ${metricsMarkup ? `<div class="work-card__metrics">${metricsMarkup}</div>` : ''}
-                <span class="work-card__cta">${this.escapeHtml(workCopy.cardCta)}</span>
-            `;
-            grid.appendChild(card);
-        });
+        grid.innerHTML = caseStudyCardsHtml(CASE_STUDIES, workCopy);
     }
 
     renderFitList(items) {
         const list = document.getElementById('fit-list');
-        if (!list) return;
-
-        list.innerHTML = '';
-        items.forEach((text) => {
-            const item = document.createElement('div');
-            item.className = 'fit-item';
-            item.textContent = text;
-            list.appendChild(item);
-        });
+        if (list) list.innerHTML = fitListHtml(items);
     }
 
     setupNavigation() {
@@ -531,12 +313,7 @@ class App {
     }
 
     escapeHtml(value) {
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
+        return escapeHtml(value);
     }
 }
 

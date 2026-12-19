@@ -1,0 +1,4 @@
+{
+  "//": "Browser ES modules; also imported by the server (lib/seo.js) to pre-render pages.",
+  "type": "module"
+}

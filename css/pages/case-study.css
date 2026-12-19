@@ -190,12 +190,20 @@ body[data-language="ar"] .cs-hero__client {
     margin: clamp(48px, 7vw, 88px) 0 0;
 }
 
+/* Covers are the deck photos (near-square), so crop them to a banner. */
 .cs-hero__cover img {
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    filter: saturate(0.92) brightness(0.9);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-md);
+}
+
+@media (max-width: 720px) {
+    .cs-hero__cover img { aspect-ratio: 4 / 3; }
 }
 
 /* ---------- Metrics ---------- */

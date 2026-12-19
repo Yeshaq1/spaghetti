@@ -1,58 +1,30 @@
 export const CALENDAR_URL = 'https://calendar.app.google/XXZGJ4ewqK1f9YPC7';
 
-// Order matters: the carousel renders this list twice back-to-back and loops, so the
-// last entry sits next to the first. Google and General Motors are kept as far apart as
-// a loop allows — three tiles between them in each direction. Keep at least two entries between them
-// on both sides when reordering.
-// piti-logo.png is a recolour of the supplied black-on-transparent artwork: strokes moved
-// to #f5f5f2 to match the Monks mark, heart left at its original salmon. The source
-// black version is invisible against the dark logo tiles.
-export const CLIENT_LOGOS = [
-    { name: 'Google', src: 'assets/Google__G__logo.svg.webp' },
-    { name: 'Winimo', src: 'assets/winimo.png' },
-    { name: 'AI DimosNET', src: 'assets/ai-dimosnet.png' },
-    { name: 'Piti', src: 'assets/piti-logo.png' },
-    { name: 'General Motors', src: 'assets/GM2.png' },
-    { name: 'Majles', src: 'assets/majles.png' },
-    { name: 'Dot monks', src: 'assets/dot-monks-logo.svg' },
-    { name: 'Today Group', src: 'assets/today-group.png' }
-];
-
-// Careers page "Collective experience": companies Spaghetti's people have worked at or built
+// Homepage and careers page "Collective experience" wall: companies Spaghetti's people have worked at or built
 // for. Every assets/experience/ file is a single-colour #f5f5f2 PNG on a transparent
 // background, trimmed tight and 120px tall (the homepage keeps its original artwork).
 // Keep new additions in the same style so the wall reads as one set.
 export const EXPERIENCE_LOGOS = [
-    { name: 'Shell', src: 'assets/experience/shell.png' },
-    { name: 'Google', src: 'assets/experience/google.png' },
-    { name: 'IBM', src: 'assets/experience/ibm.png' },
-    { name: 'General Electric', src: 'assets/experience/general-electric.png' },
-    { name: 'Strategy& (PwC)', src: 'assets/experience/strategyand.png' },
-    { name: 'General Motors', src: 'assets/experience/general-motors.png' },
-    { name: 'Pratt & Whitney', src: 'assets/experience/pratt-whitney.png' },
-    { name: 'First American', src: 'assets/experience/first-american.png' },
-    { name: 'Monks', src: 'assets/experience/monks.png' },
-    { name: 'Dialectica', src: 'assets/experience/dialectica.png' },
-    { name: 'Atheneum', src: 'assets/experience/atheneum.png' },
-    { name: 'BrainBox AI', src: 'assets/experience/brainbox-ai.png' },
-    { name: 'TheoremOne', src: 'assets/experience/theoremone.png' },
-    { name: 'QSAS', src: 'assets/experience/qsas.png' },
-    { name: 'RTE Energy Solutions', src: 'assets/experience/rte-energy.png' },
-    { name: 'HB Body', src: 'assets/experience/hb-body.png' },
-    { name: 'Today Group', src: 'assets/experience/today-group.png' },
-    { name: 'AI DimosNET', src: 'assets/experience/dimosnet.png' },
-    { name: 'Majles', src: 'assets/experience/majles.png' },
-    { name: 'Winimo', src: 'assets/experience/winimo.png' }
-];
-
-// Client marks shown under each "What We Build" area, by area index (order matches
-// `systems.items`). Kept outside the copy blocks so both languages share one list.
-// Names must match a CLIENT_LOGOS entry; anything unmatched is skipped.
-export const SYSTEM_LOGOS = [
-    ['AI DimosNET', 'Google', 'Dot monks'],
-    ['Majles'],
-    ['AI DimosNET', 'Winimo', 'General Motors'],
-    ['Winimo', 'Majles']
+    { name: 'Shell', src: '/assets/experience/shell.png' },
+    { name: 'Google', src: '/assets/experience/google.png' },
+    { name: 'IBM', src: '/assets/experience/ibm.png' },
+    { name: 'General Electric', src: '/assets/experience/general-electric.png' },
+    { name: 'Strategy& (PwC)', src: '/assets/experience/strategyand.png' },
+    { name: 'General Motors', src: '/assets/experience/general-motors.png' },
+    { name: 'Pratt & Whitney', src: '/assets/experience/pratt-whitney.png' },
+    { name: 'First American', src: '/assets/experience/first-american.png' },
+    { name: 'Monks', src: '/assets/experience/monks.png' },
+    { name: 'Dialectica', src: '/assets/experience/dialectica.png' },
+    { name: 'Atheneum', src: '/assets/experience/atheneum.png' },
+    { name: 'BrainBox AI', src: '/assets/experience/brainbox-ai.png' },
+    { name: 'TheoremOne', src: '/assets/experience/theoremone.png' },
+    { name: 'QSAS', src: '/assets/experience/qsas.png' },
+    { name: 'RTE Energy Solutions', src: '/assets/experience/rte-energy.png' },
+    { name: 'HB Body', src: '/assets/experience/hb-body.png' },
+    { name: 'Today Group', src: '/assets/experience/today-group.png' },
+    { name: 'AI DimosNET', src: '/assets/experience/dimosnet.png' },
+    { name: 'Majles', src: '/assets/experience/majles.png' },
+    { name: 'Winimo', src: '/assets/experience/winimo.png' }
 ];
 
 // Each entry becomes a card in the homepage #work section and a page at /work/<slug>.
@@ -60,6 +32,9 @@ export const SYSTEM_LOGOS = [
 // `excerpt` is the one line the homepage card shows; `summary` is the longer hero paragraph.
 // A chapter renders `body` paragraphs, then `points` (a titled list), then `outro` paragraphs.
 // Logo paths are absolute so they resolve from /work/<slug> as well as from /.
+// `cover` is the photo on the homepage tile and the case study hero. Tiles without one
+// use a quiet gradient in `tone` ('sand' or 'steel'). `spotlight` picks the one metric
+// the homepage tile shows.
 export const CASE_STUDIES = [
     {
         slug: 'dimosnet',
@@ -79,7 +54,8 @@ export const CASE_STUDIES = [
             'Greek-language legal search',
             'Document intelligence'
         ],
-        cover: '',
+        cover: '/assets/case-studies/dimosnet.jpg',
+        spotlight: 1, // index into metrics: the one number the homepage tile shows
         metrics: [
             { value: '300+', label: 'Greek municipalities answered daily' },
             { value: '€500K', label: 'New annual revenue unlocked' },
@@ -151,7 +127,8 @@ export const CASE_STUDIES = [
             'Proactive intelligence',
             'Safety-critical LLM engineering'
         ],
-        cover: '',
+        cover: '/assets/case-studies/winimo.jpg',
+        spotlight: 1,
         metrics: [
             { value: '~15%', label: 'Of new parents reached in the launch market' },
             { value: '10K+', label: 'Families, from pregnancy to preschool' },
@@ -289,6 +266,8 @@ export const CASE_STUDIES = [
             'MCP server (OAuth 2.1)'
         ],
         cover: '',
+        spotlight: 0,
+        tone: 'sand', // no photo yet: the tile uses a quiet gradient in this tone
         metrics: [
             { value: 'Minutes', label: 'From a question to a sourced, multi-segment readout' },
             { value: '7 tools', label: 'Research workflows callable from ChatGPT and Claude' },
@@ -407,6 +386,7 @@ export const CASE_STUDIES = [
     },
     {
         slug: 'monks-flow',
+        cardTitle: 'The AI engine behind Monks.Flow.',
         client: 'Monks.Flow',
         logo: { src: '/assets/dot-monks-logo.svg', alt: 'Monks' },
         sector: 'MarTech · Enterprise marketing intelligence',
@@ -427,7 +407,8 @@ export const CASE_STUDIES = [
             'Multi-agent flows',
             'Brand safety'
         ],
-        cover: '',
+        cover: '/assets/case-studies/monks-flow.jpg',
+        spotlight: 0,
         metrics: [
             { value: 'Millions', label: 'Social signals swept continuously, not sampled' },
             { value: 'Near-real-time', label: 'Trend detection, down from weeks of manual research' },
@@ -516,6 +497,7 @@ export const CASE_STUDIES = [
     },
     {
         slug: 'renewal-automation',
+        cardTitle: 'A renewal cycle rebuilt as five automations.',
         // Client is deliberately unnamed — this one is back-office work they would rather
         // not see written up under their own name. No logo for the same reason.
         client: 'Confidential client',
@@ -536,6 +518,8 @@ export const CASE_STUDIES = [
             'ERP integration'
         ],
         cover: '',
+        spotlight: 1,
+        tone: 'steel',
         metrics: [
             { value: '9 steps', label: 'Manual handoffs between contract expiry and paid invoice' },
             { value: '60 days', label: 'Lead time now detected automatically on every renewal' },
@@ -645,8 +629,8 @@ export const CASE_STUDIES = [
 export const COPY = {
     en: {
         meta: {
-            title: 'Spaghetti | AI systems for real operations',
-            description: 'Spaghetti designs and ships AI workflows, internal tools, and retrieval systems for teams buried in manual operational work.'
+            title: 'Spaghetti | AI Agency for AI Agents, Automation & AI Products',
+            description: 'Spaghetti is an AI agency building AI agents, automations, voice agents and AI products for companies in Saudi Arabia, the UAE, the GCC, Greece and Europe. OpenAI Select Partner and Google Cloud Partner. Start with a free AI Discovery & Strategy.'
         },
         nav: {
             method: 'How we work',
@@ -656,42 +640,37 @@ export const COPY = {
             gist: 'The Gist',
             careers: 'Careers',
             fit: 'Talk to us',
-            call: 'Book your free AI audit'
-        },
-        featured: {
-            eyebrow: 'In production · Dimosnet', title: 'Expert knowledge became a new revenue stream.',
-            body: 'We turned a proprietary legal library into an AI product that gives Greek municipalities sourced answers in seconds.',
-            cta: 'See how we built it', municipalities: 'Greek municipalities served', revenue: 'New annual revenue, as reported in the case study'
+            call: 'Free AI Discovery'
         },
         faq: {
             eyebrow: 'Before we start', title: 'A few practical questions.',
             items: [
-                { question: 'What happens in the free audit?', answer: 'We start by discussing one workflow and where it slows the team down. Over three days, we look for repeat work, routing problems and document bottlenecks. You receive a written report identifying where automation is worth pursuing, whether or not we build together.' },
+                { question: 'What happens in AI Discovery & Strategy?', answer: 'We start with the workflows that slow your team down and look for repeat work, routing problems and document bottlenecks. You receive a written strategy showing where AI is worth pursuing and where to start, whether or not we build together.' },
                 { question: 'Do we need to replace our existing tools?', answer: 'Our delivery process includes connecting the system to the channels, documents, CRMs and business rules you already use. We assess the available integrations and access requirements when we scope the workflow.' },
-                { question: 'How long does a build take, and what does it cost?', answer: 'That depends on the workflow, integrations and data readiness. The audit is free. We define the scope of the build with you before agreeing its budget and delivery schedule.' },
+                { question: 'How long does a build take, and what does it cost?', answer: 'That depends on the workflow, integrations and data readiness. The discovery is free. We define the scope of the build with you before agreeing its budget and delivery schedule.' },
                 { question: 'How do you handle data access and human review?', answer: 'We define permissions, approval steps and failure states before building. The design sets out what the AI can do, what needs a person’s review and how the team steps in when needed.' },
                 { question: 'What happens after launch?', answer: 'Our process includes rollout, an operating model for the team, and ongoing measurement and tuning. We agree the support arrangements and ownership terms for your engagement when defining its scope.' }
             ]
         },
         hero: {
             eyebrow: 'AI engineering for real operations',
-            body: 'We build AI agents, knowledge systems, and products that connect to your existing tools and take repetitive work off your team.',
-            note: 'Start with one workflow. Get a written report in three days.',
+            body: 'AI agents, automations and AI products, built by engineers who have delivered AI for Meta, Google and Amazon.',
+            note: 'Start with one workflow. We map it and show you what AI would return on it.',
             partner: 'Spaghetti is now an OpenAI Select Partner.',
-            title: 'We turn messy workflows into reliable AI systems.',
+            title: 'We build AI that pays for itself.',
             annotation:
                 'This is the part AI does not fix for you: tangled data, unclear workflows, and rushed builds.',
-            primaryCta: 'Book your free AI audit',
+            primaryCta: 'Book your free AI Discovery',
             secondaryCta: 'See our work'
         },
         proof: {
-            title: 'We have built inside companies like these.'
+            title: 'Collective experience.'
         },
         audit: {
             flag: 'Free',
-            title: 'Three-day AI audit',
-            body: 'We find where automation is worth it in your operation, and hand you the report. No cost.',
-            cta: 'Book the audit',
+            title: 'AI Discovery & Strategy',
+            body: 'We map where AI pays off in your operation and hand you a written strategy. No cost.',
+            cta: 'Book your discovery',
             dismiss: 'Dismiss'
         },
         work: {
@@ -712,81 +691,83 @@ export const COPY = {
             title: 'The hard part is not generating output. It is making the system usable inside the business.',
             body: 'Most AI efforts fail in the gap between prototype and operations: unclear inputs, poor routing, no review path, weak integrations, and no plan for how the team will actually use the thing.'
         },
+        // Services are listed in visual order: rows of two tiles, photo tiles
+        // (media.kind 'photo') alternating sides. Keep EN and AR in the same order.
         systems: {
             title: 'What We Build',
-            body: 'AI that does real work — from automating a process that repeats every week to carrying an entire product. No AI for the sake of AI. We build where the cost, speed, or quality problem is clear.',
+            body: "From a single AI tool to improving an entire business function.",
             items: [
                 {
-                    area: 'Automation Workflows',
-                    headline: 'Agents that take repetitive work off your team.',
-                    text: 'The work that runs the same way every week, handled without anyone retyping it.',
+                    area: "Domain rewiring",
+                    title: "Rewire a whole department. Not just a task.",
+                    sub: "We start where AI pays most, then rebuild it end to end in waves, in roughly 4 to 6 months.",
                     media: {
-                        src: 'assets/systems/automation-workflows.gif',
-                        alt: 'The tools an automation workflow moves between: lead form, CRM record, database, AI agent, Jira, Slack and email.'
-                    },
-                    tags: ['Sales intake', 'Document generation', 'Onboarding', 'Reporting', 'Follow-ups']
+                        src: '/assets/services/domain-rewiring.jpg',
+                        kind: 'photo',
+                        // Photo: Daniel Chekalov on Unsplash (Unsplash License).
+                        alt: 'Someone sketching a plan under a desk lamp, in front of a wall of pinned-up notes.'
+                    }
                 },
                 {
-                    area: 'Voice Agents',
-                    headline: 'AI phone agents for inbound and outbound calls.',
-                    text: 'Not every call — the ones your team should never have had to take manually.',
+                    area: "AI agents & automation",
+                    title: "Your admin, done for you.",
+                    sub: "AI agents that enter invoices, update the CRM and send reports, inside the tools you already use.",
                     media: {
-                        src: 'assets/systems/voice-agents.png',
-                        alt: 'A voice agent surrounded by the jobs it handles: lead qualification, customer support, info collection and appointment scheduling.'
-                    },
-                    tags: [
-                        'Inbound support',
-                        'Outbound follow-up',
-                        'Appointment booking',
-                        'Lead qualification',
-                        'Call summaries'
-                    ]
+                        src: '/assets/services/agents.jpg',
+                        kind: 'diagram',
+                        alt: "An automation flow: an invoice arrives by Gmail, an AI agent extracts its fields, checks it against the PO, then enters it in SAP or flags it to finance, and logs the activity in the CRM."
+                    }
                 },
                 {
-                    area: 'Data & Knowledge Systems',
-                    headline: 'Make your business data usable by AI.',
-                    text: 'Your documents, structured and permissioned, so the answer comes back with the clause it came from.',
+                    area: "Voice & customer agents",
+                    title: "Every call answered. 24/7.",
+                    sub: "Bookings and enquiries handled, with hard cases passed to your team.",
                     media: {
-                        src: 'assets/systems/data-knowledge.gif',
-                        // Source has a navy canvas rather than a black one — needs a deeper
-                        // edge fade to sit on the page instead of reading as a pasted panel.
-                        blend: 'soft',
-                        alt: 'A knowledge graph linking entities and topics drawn out of a document corpus.'
-                    },
-                    tags: [
-                        'Secure search',
-                        'Document intelligence',
-                        'Permission-aware answers',
-                        'Regulated workflows',
-                        'Client portals'
-                    ]
+                        src: '/assets/services/voice.jpg',
+                        kind: 'photo',
+                        alt: "A caller asks to move an appointment to Tuesday; the AI agent confirms Tuesday at 10:00 is booked."
+                    }
                 },
                 {
-                    area: 'Product Builds',
-                    headline: 'Whole products, built and shipped end to end.',
-                    text: 'Not a workflow inside an existing company — the product itself, architecture through launch.',
+                    area: "AI products & software",
+                    title: "From idea to app in weeks.",
+                    sub: "AI products for your customers or your team. You own the code, data and IP.",
                     media: {
-                        src: 'assets/systems/product-builds.gif',
-                        alt: 'An agent workflow canvas wiring a chat model, memory and tools into a running product.'
-                    },
-                    tags: [
-                        'Product architecture',
-                        'Agentic systems',
-                        'Multimodal (vision + voice)',
-                        'Durable memory',
-                        'Web and mobile'
-                    ]
+                        src: '/assets/services/products.jpg',
+                        kind: 'diagram',
+                        alt: "App icons for products we have built: DimosNET AI, Today, Kronos, Monks.Flow, Winimo, Majles, niti and origin."
+                    }
+                },
+                {
+                    area: "Training & adoption",
+                    title: "Teams that actually use AI.",
+                    sub: "Training for each department, from official OpenAI and Google Cloud partners.",
+                    media: {
+                        src: '/assets/services/training.jpg',
+                        kind: 'diagram',
+                        alt: "Four Spaghetti training courses: AI for Sales Teams, AI for Finance & Reporting, AI for HR & People, and AI for Operations."
+                    }
+                },
+                {
+                    area: "Data & infrastructure",
+                    title: "Private AI. Your data stays home.",
+                    sub: "Deployed on your own cloud or servers, connected to your ERP, CRM and documents.",
+                    media: {
+                        src: '/assets/services/data.jpg',
+                        kind: 'photo',
+                        alt: "Rows of server racks lit in blue."
+                    }
                 }
             ]
         },
         method: {
             title: 'Start with clarity. Build what matters.',
-            body: 'It starts with a free three-day audit. From there we design the workflow, build the system, connect it, and stay through rollout until it behaves under real use.',
+            body: 'It starts with a free AI Discovery & Strategy. From there we design the workflow, build the system, connect it, and stay through rollout until it behaves under real use.',
             steps: [
                 {
                     flag: 'Free',
-                    title: 'Three-day AI audit',
-                    text: 'Three days finding the repeat work, routing problems, document churn, and human bottlenecks worth automating. You get the written report either way.'
+                    title: 'AI Discovery & Strategy',
+                    text: 'We map the repeat work, routing problems, document churn, and human bottlenecks worth automating, and where AI pays most. You get the written strategy either way.'
                 },
                 {
                     title: 'Design the workflow',
@@ -812,8 +793,8 @@ export const COPY = {
         },
         fit: {
             title: 'Bring us one workflow worth fixing.',
-            body: 'Tell us where the work gets stuck. We’ll use the free three-day audit to identify useful automation opportunities and give you a written report to take forward.',
-            cta: 'Book your free AI audit',
+            body: 'Tell us where the work gets stuck. In a free AI Discovery & Strategy, we find where AI pays off and give you a written strategy to take forward.',
+            cta: 'Book your free AI Discovery',
             items: [
                 'A team is drowning in requests, tickets, documents, approvals, or repeated updates.',
                 'A prototype looked good but broke as soon as real business conditions showed up.',
@@ -822,7 +803,7 @@ export const COPY = {
             ]
         },
         footer: {
-            cta: 'Book your free AI audit',
+            cta: 'Book your free AI Discovery',
             linkedin: 'LinkedIn'
         },
         ui: {
@@ -832,8 +813,8 @@ export const COPY = {
     },
     ar: {
         meta: {
-            title: 'Spaghetti | أنظمة ذكاء اصطناعي للعمليات الحقيقية',
-            description: 'تصمم Spaghetti وتبني أنظمة وسير عمل واسترجاع معرفة بالذكاء الاصطناعي للفرق الغارقة في العمل التشغيلي اليدوي.'
+            title: 'Spaghetti | شركة ذكاء اصطناعي: وكلاء ذكاء اصطناعي وأتمتة ومنتجات',
+            description: 'Spaghetti شركة ذكاء اصطناعي تبني وكلاء ذكاء اصطناعي وأتمتة ووكلاء صوتيين ومنتجات ذكاء اصطناعي للشركات في السعودية والإمارات ودول الخليج. شريك OpenAI Select وشريك Google Cloud. ابدأ بجلسة استكشاف واستراتيجية مجانية.'
         },
         nav: {
             method: 'كيف نعمل',
@@ -843,24 +824,24 @@ export const COPY = {
             gist: 'The Gist',
             careers: 'انضم إلينا',
             fit: 'تواصل معنا',
-            call: 'احجز مكالمة'
+            call: 'جلسة استكشاف مجانية'
         },
         hero: {
             partner: 'أصبحت Spaghetti الآن شريكًا ضمن فئة OpenAI Select Partner.',
-            title: 'نحوّل سير العمل الفوضوي إلى أنظمة ذكاء اصطناعي يمكن الاعتماد عليها.',
+            title: 'نبني ذكاءً اصطناعيًا يغطي تكلفته بنفسه.',
             annotation:
                 'هذا ما لا يعالجه الذكاء الاصطناعي عنك: بيانات متشابكة، وسير عمل غير واضح، وتنفيذ متسرّع.',
             primaryCta: 'احجز مكالمة',
             secondaryCta: 'ماذا نبني'
         },
         proof: {
-            title: 'بنينا داخل شركات مثل هذه.'
+            title: 'خبرتنا الجماعية.'
         },
         audit: {
             flag: 'مجاني',
-            title: 'تدقيق ذكاء اصطناعي في ثلاثة أيام',
-            body: 'نحدد أين تستحق الأتمتة داخل عملياتك، ونسلمك التقرير. بلا مقابل.',
-            cta: 'احجز التدقيق',
+            title: 'استكشاف واستراتيجية الذكاء الاصطناعي',
+            body: 'نحدد أين يحقق الذكاء الاصطناعي عائدًا في عملياتك، ونسلمك استراتيجية مكتوبة. بلا مقابل.',
+            cta: 'احجز جلسة الاستكشاف',
             dismiss: 'إغلاق'
         },
         work: {
@@ -883,79 +864,79 @@ export const COPY = {
         },
         systems: {
             title: 'ماذا نبني',
-            body: 'ذكاء اصطناعي يؤدي عملا حقيقيا — من أتمتة عملية تتكرر كل أسبوع إلى حمل منتج كامل. لا نبني ذكاء اصطناعيا لمجرد الموضة—نبني حيث تكون مشكلة التكلفة أو السرعة أو الجودة واضحة.',
+            body: "من أداة ذكاء اصطناعي واحدة إلى تطوير وظيفة عمل كاملة.",
             items: [
                 {
-                    area: 'مسارات عمل الأتمتة',
-                    headline: 'وكلاء يزيلون عن فريقكم العمل المتكرر.',
-                    text: 'العمل الذي يتكرر كل أسبوع بنفس الخطوات، يُنجز دون أن يعيد أحد كتابته.',
+                    area: "إعادة هيكلة المجالات",
+                    title: "أعد هيكلة إدارة كاملة، لا مهمة واحدة.",
+                    sub: "نبدأ حيث يحقق الذكاء الاصطناعي أعلى عائد، ثم نعيد بناءها من البداية إلى النهاية على مراحل خلال 4 إلى 6 أشهر تقريبًا.",
                     media: {
-                        src: 'assets/systems/automation-workflows.gif',
-                        alt: 'الأدوات التي ينتقل بينها سير العمل الآلي: نموذج العميل، وسجل العملاء، وقاعدة البيانات، والوكيل، وجيرا، وسلاك، والبريد.'
-                    },
-                    tags: ['قبول مبيعات', 'توليد مستندات', 'تهيئة دخول', 'تقارير', 'متابعات']
+                        src: '/assets/services/domain-rewiring.jpg',
+                        kind: 'photo',
+                        // Photo: Daniel Chekalov on Unsplash (Unsplash License).
+                        alt: 'شخص يرسم خطة تحت ضوء مصباح مكتب، أمام جدار من الملاحظات المثبتة.'
+                    }
                 },
                 {
-                    area: 'وكلاء صوتيون',
-                    headline: 'وكلاء ذكاء اصطناعي للهاتف—وارد وصادر.',
-                    text: 'ليست كل مكالمة — بل المكالمات التي ما كان ينبغي لفريقك أن يتولاها يدويا.',
+                    area: "وكلاء الذكاء الاصطناعي والأتمتة",
+                    title: "أعمالك الإدارية، تُنجز عنك.",
+                    sub: "وكلاء ذكاء اصطناعي يُدخلون الفواتير ويحدّثون نظام العملاء ويرسلون التقارير، داخل الأدوات التي تستخدمها أصلًا.",
                     media: {
-                        src: 'assets/systems/voice-agents.png',
-                        alt: 'وكيل صوتي تحيط به المهام التي يتولاها: تأهيل العملاء، والدعم، وجمع المعلومات، وحجز المواعيد.'
-                    },
-                    tags: [
-                        'دعم وارد',
-                        'متابعات صادرة',
-                        'حجز مواعيد',
-                        'تأهيل عملاء محتملين',
-                        'ملخصات مكالمات'
-                    ]
+                        src: '/assets/services/agents.jpg',
+                        kind: 'diagram',
+                        alt: "سير عمل آلي: تصل فاتورة عبر البريد، يستخرج الوكيل بياناتها ويطابقها مع أمر الشراء، ثم يُدخلها في نظام ERP أو يحيلها إلى المالية، ويسجل النشاط في نظام إدارة العملاء."
+                    }
                 },
                 {
-                    area: 'أنظمة بيانات ومعرفة',
-                    headline: 'اجعلوا بيانات الشركة صالحة لاستخدام ذكاء اصطناعي مفيد.',
-                    text: 'مستنداتكم، مهيكلة ومضبوطة الصلاحيات، فتعود الإجابة ومعها النص الذي جاءت منه.',
+                    area: "الوكلاء الصوتيون وخدمة العملاء",
+                    title: "كل مكالمة يُرد عليها. على مدار الساعة.",
+                    sub: "حجوزات واستفسارات تُنجز، والحالات الصعبة تنتقل إلى فريقك.",
                     media: {
-                        src: 'assets/systems/data-knowledge.gif',
-                        // Source has a navy canvas rather than a black one — needs a deeper
-                        // edge fade to sit on the page instead of reading as a pasted panel.
-                        blend: 'soft',
-                        alt: 'رسم بياني معرفي يربط الكيانات والمواضيع المستخرجة من مجموعة المستندات.'
-                    },
-                    tags: [
-                        'بحث آمن',
-                        'ذكاء في المستندات',
-                        'إجابات مع مراعاة الصلاحيات',
-                        'سير عمل تنظيمي',
-                        'بوابات عملاء'
-                    ]
+                        src: '/assets/services/voice.jpg',
+                        kind: 'photo',
+                        alt: "متصلة تطلب نقل موعدها إلى الثلاثاء، ويؤكد الوكيل حجز الثلاثاء الساعة 10:00."
+                    }
                 },
                 {
-                    area: 'بناء المنتجات',
-                    headline: 'منتجات كاملة، نبنيها ونطلقها من البداية للنهاية.',
-                    text: 'ليس سير عمل داخل شركة قائمة — بل المنتج نفسه، من البنية حتى الإطلاق.',
+                    area: "منتجات وبرمجيات الذكاء الاصطناعي",
+                    title: "من الفكرة إلى تطبيق خلال أسابيع.",
+                    sub: "منتجات ذكاء اصطناعي لعملائك أو لفريقك. الكود والبيانات والملكية الفكرية ملكك.",
                     media: {
-                        src: 'assets/systems/product-builds.gif',
-                        alt: 'لوحة سير عمل توصل نموذج المحادثة والذاكرة والأدوات داخل منتج يعمل.'
-                    },
-                    tags: [
-                        'بنية المنتج',
-                        'أنظمة وكلاء',
-                        'وسائط متعددة (رؤية وصوت)',
-                        'ذاكرة دائمة',
-                        'ويب وموبايل'
-                    ]
+                        src: '/assets/services/products.jpg',
+                        kind: 'diagram',
+                        alt: "أيقونات منتجات بنيناها: DimosNET AI وToday وKronos وMonks.Flow وWinimo وMajles وniti وorigin."
+                    }
+                },
+                {
+                    area: "التدريب والتبنّي",
+                    title: "فرق تستخدم الذكاء الاصطناعي فعلًا.",
+                    sub: "تدريب لكل إدارة، من شركاء OpenAI وGoogle Cloud الرسميين.",
+                    media: {
+                        src: '/assets/services/training.jpg',
+                        kind: 'diagram',
+                        alt: "أربع دورات تدريبية من Spaghetti: الذكاء الاصطناعي لفرق المبيعات، وللمالية والتقارير، وللموارد البشرية، وللعمليات."
+                    }
+                },
+                {
+                    area: "البيانات والبنية التحتية",
+                    title: "ذكاء اصطناعي خاص. بياناتك تبقى لديك.",
+                    sub: "على سحابتك أو خوادمك، ومتصل بأنظمة ERP والعملاء والمستندات.",
+                    media: {
+                        src: '/assets/services/data.jpg',
+                        kind: 'photo',
+                        alt: "صفوف من خوادم البيانات مضاءة باللون الأزرق."
+                    }
                 }
             ]
         },
         method: {
             title: 'كيف نعمل',
-            body: 'تبدأ الرحلة بتدقيق مجاني خلال ثلاثة أيام. بعدها نصمم سير العمل، ونحدد قواعد التشغيل، ونبني النظام، ونربطه، ونبقى حتى يعمل تحت الاستخدام الحقيقي.',
+            body: 'تبدأ الرحلة بجلسة مجانية لاستكشاف واستراتيجية الذكاء الاصطناعي. بعدها نصمم سير العمل، ونحدد قواعد التشغيل، ونبني النظام، ونربطه، ونبقى حتى يعمل تحت الاستخدام الحقيقي.',
             steps: [
                 {
                     flag: 'مجاني',
-                    title: 'تدقيق ذكاء اصطناعي في ثلاثة أيام',
-                    text: 'ثلاثة أيام نبحث فيها عن العمل المتكرر ومشاكل التوجيه وفوضى المستندات والعوائق البشرية التي تستحق الأتمتة. وتحصل على التقرير مكتوبا في كل الأحوال.'
+                    title: 'استكشاف واستراتيجية الذكاء الاصطناعي',
+                    text: 'نحدد العمل المتكرر ومشاكل التوجيه وفوضى المستندات والعوائق البشرية التي تستحق الأتمتة، وأين يحقق الذكاء الاصطناعي أعلى عائد. وتحصل على الاستراتيجية مكتوبة في كل الأحوال.'
                 },
                 {
                     title: 'نصمم سير العمل',
@@ -982,7 +963,7 @@ export const COPY = {
         fit: {
             title: 'أفضل نقطة بداية هي سير عمل واحد له حجم حقيقي واحتكاك حقيقي.',
             body: 'ليست جلسة أفكار عن الذكاء الاصطناعي، وليست عرض شرائح. بل سير عمل واحد بطيء أو فوضوي أو مكلف أو هش ويستحق أن يعالج بشكل صحيح.',
-            cta: 'احجز مكالمة',
+            cta: 'احجز جلسة الاستكشاف المجانية',
             items: [
                 'فريق يغرق في الطلبات أو التذاكر أو المستندات أو الموافقات أو التحديثات المتكررة.',
                 'نموذج أولي بدا جيدا ثم انهار عندما ظهرت ظروف العمل الحقيقية.',
@@ -991,7 +972,7 @@ export const COPY = {
             ]
         },
         footer: {
-            cta: 'احجز مكالمة',
+            cta: 'احجز جلسة الاستكشاف المجانية',
             linkedin: 'لينكد إن'
         },
         ui: {
@@ -1004,21 +985,16 @@ export const COPY = {
 // Keep the new homepage copy ready for the existing Arabic content layer.
 Object.assign(COPY.ar.hero, {
     eyebrow: 'هندسة الذكاء الاصطناعي للعمليات الفعلية',
-    body: 'نبني وكلاء ذكاء اصطناعي وأنظمة معرفة ومنتجات تتصل بأدواتك الحالية وتخفف العمل المتكرر عن فريقك.',
-    note: 'ابدأ بسير عمل واحد. احصل على تقرير مكتوب خلال ثلاثة أيام.',
-    primaryCta: 'احجز تدقيق الذكاء الاصطناعي المجاني', secondaryCta: 'اطّلع على أعمالنا'
+    body: 'وكلاء ذكاء اصطناعي وأتمتة ومنتجات ذكاء اصطناعي، يبنيها مهندسون قدّموا حلول الذكاء الاصطناعي لـ Meta وGoogle وAmazon.',
+    note: 'ابدأ بسير عمل واحد. نرسم خريطته ونوضح لك العائد الذي يحققه الذكاء الاصطناعي فيه.',
+    primaryCta: 'احجز جلسة الاستكشاف المجانية', secondaryCta: 'اطّلع على أعمالنا'
 });
-COPY.ar.featured = {
-    eyebrow: 'قيد الاستخدام · Dimosnet', title: 'تحولت المعرفة المتخصصة إلى مصدر إيرادات جديد.',
-    body: 'حوّلنا مكتبة قانونية خاصة إلى منتج ذكاء اصطناعي يقدم للبلديات اليونانية إجابات موثقة خلال ثوانٍ.',
-    cta: 'اكتشف كيف بنيناه', municipalities: 'بلدية يونانية تستفيد من النظام', revenue: 'إيرادات سنوية جديدة وفق دراسة الحالة'
-};
 COPY.ar.faq = {
     eyebrow: 'قبل أن نبدأ', title: 'أسئلة عملية.',
     items: [
-        { question: 'ماذا يشمل التدقيق المجاني؟', answer: 'نبدأ بمناقشة سير عمل واحد ونقاط التعطل فيه. خلال ثلاثة أيام نراجع العمل المتكرر ومشكلات التوجيه والمستندات، ونقدم تقريرًا مكتوبًا بفرص الأتمتة سواء تعاونّا في البناء أم لا.' },
+        { question: 'ماذا يشمل استكشاف واستراتيجية الذكاء الاصطناعي؟', answer: 'نبدأ بسير العمل الذي يبطئ فريقك، ونراجع العمل المتكرر ومشكلات التوجيه والمستندات، ونقدم استراتيجية مكتوبة توضح أين يستحق الذكاء الاصطناعي الاستثمار ومن أين نبدأ، سواء تعاونّا في البناء أم لا.' },
         { question: 'هل يجب استبدال أدواتنا الحالية؟', answer: 'تشمل عملية التنفيذ ربط النظام بالقنوات والمستندات وأنظمة إدارة العملاء وقواعد العمل الحالية. نقيّم إمكانيات الربط ومتطلبات الوصول عند تحديد النطاق.' },
-        { question: 'كم يستغرق البناء وما تكلفته؟', answer: 'يعتمد ذلك على سير العمل والتكاملات وجاهزية البيانات. التدقيق مجاني، ونحدد نطاق البناء معك قبل الاتفاق على الميزانية والجدول الزمني.' },
+        { question: 'كم يستغرق البناء وما تكلفته؟', answer: 'يعتمد ذلك على سير العمل والتكاملات وجاهزية البيانات. جلسة الاستكشاف مجانية، ونحدد نطاق البناء معك قبل الاتفاق على الميزانية والجدول الزمني.' },
         { question: 'كيف تتعاملون مع الوصول إلى البيانات والمراجعة البشرية؟', answer: 'نحدد الصلاحيات وخطوات الموافقة وحالات الفشل قبل البناء، بما يوضح ما يمكن للنظام فعله وما يحتاج إلى مراجعة بشرية وكيف يتدخل الفريق.' },
         { question: 'ماذا يحدث بعد الإطلاق؟', answer: 'تشمل العملية الإطلاق ونموذج تشغيل للفريق والقياس والتحسين المستمر. نتفق على ترتيبات الدعم وشروط الملكية عند تحديد نطاق التعاون.' }
     ]

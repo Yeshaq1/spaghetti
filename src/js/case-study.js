@@ -1,5 +1,6 @@
 import { COPY, CASE_STUDIES, CALENDAR_URL } from './content.js';
 import { SpaghettiRail } from './three/SpaghettiRail.js';
+import { caseStudyMetaHtml, caseStudyMetricsHtml, caseStudyChaptersHtml, caseStudyStackHtml } from './render.js';
 
 // Below this width there is no margin to give the rail without crowding the prose.
 // Kept in step with the `.has-rail` gutter in css/pages/case-study.css.
@@ -112,7 +113,8 @@ class CaseStudyPage {
         const main = document.getElementById('case-study');
         if (main) main.hidden = false;
 
-        document.title = `${study.client} | ${this.copy.meta.title}`;
+        // Same title the server renders (lib/seo.js renderCaseStudy).
+        document.title = `${study.client}: ${study.title} | Spaghetti case study`;
         const description = document.querySelector('meta[name="description"]');
         if (description) description.setAttribute('content', study.summary);
 
@@ -140,25 +142,11 @@ class CaseStudyPage {
         }
     }
 
+    // The server pre-renders this page for crawlers with the same render.js markup;
+    // re-rendering here is idempotent.
     renderMeta(study, work) {
         const list = document.querySelector('[data-cs-meta]');
-        if (!list) return;
-
-        const rows = [
-            [work.sectorLabel, study.sector],
-            [work.yearLabel, study.year],
-            [work.durationLabel, study.duration],
-            [work.servicesLabel, study.services]
-        ].filter(([, value]) => Boolean(value));
-
-        list.innerHTML = '';
-        rows.forEach(([label, value]) => {
-            const term = document.createElement('dt');
-            term.textContent = label;
-            const detail = document.createElement('dd');
-            detail.textContent = value;
-            list.append(term, detail);
-        });
+        if (list) list.innerHTML = caseStudyMetaHtml(study, work);
     }
 
     renderLogo(study) {
@@ -182,117 +170,15 @@ class CaseStudyPage {
 
     renderMetrics(study) {
         const container = document.querySelector('[data-cs-metrics]');
-        const metrics = Array.isArray(study.metrics) ? study.metrics : [];
-        if (!container || !metrics.length) return;
-
-        container.innerHTML = '';
-        metrics.forEach((metric) => {
-            const item = document.createElement('div');
-            item.className = 'cs-metric';
-
-            const value = document.createElement('span');
-            value.className = 'cs-metric__value';
-            value.textContent = metric.value;
-
-            const label = document.createElement('span');
-            label.className = 'cs-metric__label';
-            label.textContent = metric.label;
-
-            item.append(value, label);
-            container.appendChild(item);
-        });
+        const html = caseStudyMetricsHtml(study);
+        if (!container || !html) return;
+        container.innerHTML = html;
         container.hidden = false;
     }
 
     renderChapters(study) {
         const container = document.querySelector('[data-cs-chapters]');
-        const chapters = Array.isArray(study.chapters) ? study.chapters : [];
-        if (!container) return;
-
-        container.innerHTML = '';
-        chapters.forEach((chapter, index) => {
-            const section = document.createElement('section');
-            section.className = 'cs-chapter reveal';
-            section.dataset.index = String(index + 1);
-
-            const aside = document.createElement('div');
-            aside.className = 'cs-chapter__aside';
-            const label = document.createElement('span');
-            label.className = 'cs-chapter__label';
-            label.textContent = chapter.label || '';
-            const number = document.createElement('span');
-            number.className = 'cs-chapter__number';
-            number.textContent = String(index + 1).padStart(2, '0');
-            aside.append(number, label);
-
-            const body = document.createElement('div');
-            body.className = 'cs-chapter__body';
-
-            if (chapter.title) {
-                const heading = document.createElement('h2');
-                heading.textContent = chapter.title;
-                body.appendChild(heading);
-            }
-
-            this.appendParagraphs(body, chapter.body);
-            this.appendPoints(body, chapter.points);
-            this.appendParagraphs(body, chapter.outro);
-
-            if (chapter.image && chapter.image.src) {
-                const figure = document.createElement('figure');
-                figure.className = 'cs-figure';
-
-                const image = document.createElement('img');
-                image.src = chapter.image.src;
-                image.alt = chapter.image.alt || '';
-                image.loading = 'lazy';
-                figure.appendChild(image);
-
-                if (chapter.image.caption) {
-                    const caption = document.createElement('figcaption');
-                    caption.textContent = chapter.image.caption;
-                    figure.appendChild(caption);
-                }
-                body.appendChild(figure);
-            }
-
-            section.append(aside, body);
-            container.appendChild(section);
-        });
-    }
-
-    appendParagraphs(container, value) {
-        const paragraphs = Array.isArray(value) ? value : [value].filter(Boolean);
-        paragraphs.forEach((text) => {
-            const paragraph = document.createElement('p');
-            paragraph.textContent = text;
-            container.appendChild(paragraph);
-        });
-    }
-
-    appendPoints(container, value) {
-        const points = Array.isArray(value) ? value : [];
-        if (!points.length) return;
-
-        const list = document.createElement('ul');
-        list.className = 'cs-points';
-
-        points.forEach((point) => {
-            const item = document.createElement('li');
-            item.className = 'cs-point';
-
-            if (point.title) {
-                const heading = document.createElement('h3');
-                heading.className = 'cs-point__title';
-                heading.textContent = point.title;
-                item.appendChild(heading);
-            }
-
-            this.appendParagraphs(item, point.text);
-            list.appendChild(item);
-        });
-
-        container.appendChild(list);
+        if (container) container.innerHTML = caseStudyChaptersHtml(study);
     }
 
     renderQuote(study) {
@@ -308,16 +194,11 @@ class CaseStudyPage {
     renderStack(study, work) {
         const section = document.querySelector('[data-cs-stack]');
         const list = document.querySelector('[data-cs-stack-list]');
-        const stack = Array.isArray(study.stack) ? study.stack : [];
-        if (!section || !list || !stack.length) return;
+        const html = caseStudyStackHtml(study);
+        if (!section || !list || !html) return;
 
         this.setText('[data-cs-stack-label]', work.stackLabel);
-        list.innerHTML = '';
-        stack.forEach((entry) => {
-            const item = document.createElement('li');
-            item.textContent = entry;
-            list.appendChild(item);
-        });
+        list.innerHTML = html;
         section.hidden = false;
         section.classList.add('reveal');
     }

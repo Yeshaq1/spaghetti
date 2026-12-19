@@ -5,13 +5,12 @@ const path = require('path');
 const { GIST_ORIGIN } = require('./lib/gist');
 const { renderGistPage } = require('./lib/gist-page');
 const bench = require('./lib/bench');
+const seo = require('./lib/seo');
 
 const app = express();
 const PORT = process.env.PORT || 8002;
 const HOST = process.env.HOST;
 const rootDir = __dirname;
-const indexPath = path.join(rootDir, 'index.html');
-const caseStudyPath = path.join(rootDir, 'case-study.html');
 const untanglePrivacyPath = path.join(rootDir, 'untangle-privacy.html');
 const careersPath = path.join(rootDir, 'careers.html');
 const benchAdminPath = path.join(rootDir, 'bench-admin.html');
@@ -24,9 +23,60 @@ app.use('/gist.html', (_req, res) => res.redirect(301, '/gist'));
 app.use('/recover.html', (_req, res) => res.redirect(301, '/recover'));
 app.use('/careers.html', (_req, res) => res.redirect(301, '/careers'));
 app.use(['/lib', '/.data', '/bench-admin.html', '/src/js/bench-admin.js'], (_req, res) => res.sendStatus(404));
+// Pages that search engines and AI assistants read are rendered on the server with their
+// full content (see lib/seo.js), so they must be routed before static files.
+app.get('/index.html', (_req, res) => res.redirect(301, '/'));
+app.get('/case-study.html', (_req, res) => res.redirect(301, '/#work'));
+
+const sendHtml = (res, html, status = 200) => {
+    res.status(status).set('Cache-Control', process.env.NODE_ENV === 'production' ? 'public, max-age=300' : 'no-store');
+    res.type('html').send(html);
+};
+
+app.get('/', async (_req, res, next) => {
+    try { sendHtml(res, await seo.renderHome('en')); } catch (error) { next(error); }
+});
+
+// Express matches /ar and /ar/ alike; the trailing-slash form is the canonical one.
+app.get('/ar', async (req, res, next) => {
+    if (!req.path.endsWith('/')) return res.redirect(301, '/ar/');
+    try { return sendHtml(res, await seo.renderHome('ar')); } catch (error) { return next(error); }
+});
+
+// Case study pages: full content in the HTML; the browser script re-renders the same markup.
+app.get('/work/:slug', async (req, res, next) => {
+    try {
+        const { status, html } = await seo.renderCaseStudy(req.params.slug);
+        sendHtml(res, html, status);
+    } catch (error) { next(error); }
+});
+
+// Region landing pages, e.g. /ai-agency/saudi-arabia and /ar/ai-agency/saudi-arabia.
+app.get(['/ai-agency/:slug', '/ar/ai-agency/:slug'], async (req, res, next) => {
+    try {
+        const lang = req.path.startsWith('/ar/') ? 'ar' : 'en';
+        const html = await seo.renderRegion(req.params.slug, lang);
+        if (!html) return next();
+        return sendHtml(res, html);
+    } catch (error) { return next(error); }
+});
+
+app.get('/robots.txt', (_req, res) => {
+    res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(seo.robotsTxt());
+});
+
+app.get('/sitemap.xml', async (_req, res, next) => {
+    try { res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(await seo.sitemapXml()); } catch (error) { next(error); }
+});
+
+app.get(['/llms.txt', '/llms-full.txt'], async (_req, res, next) => {
+    try { res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(await seo.llmsTxt()); } catch (error) { next(error); }
+});
+
 // Scripts and styles have no version in their URLs, so browsers must revalidate them
 // (a cheap 304 when unchanged) instead of running last deploy's code from cache.
 app.use(express.static(rootDir, {
+    index: false,
     setHeaders: (res, filePath) => {
         if (/\.(js|css|html)$/.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
     }
@@ -36,17 +86,8 @@ app.get('/api/features', (_req, res) => {
   res.json({ webrtcEnabled: false });
 });
 
-app.get(['/', '/index.html'], (_req, res) => {
-  res.sendFile(indexPath);
-});
-
 app.get('/recover', (_req, res) => {
   res.sendFile(path.join(rootDir, 'recover.html'));
-});
-
-// Case study pages resolve their slug client-side from the URL.
-app.get('/work/:slug', (_req, res) => {
-  res.sendFile(caseStudyPath);
 });
 
 app.get('/work', (_req, res) => {
@@ -140,8 +181,13 @@ app.get('/api/careers/bench/:id/cv', bench.requireAdmin, async (req, res, next) 
     }
 });
 
-app.get('*', (_req, res) => {
-  res.sendFile(indexPath);
+// Unknown URLs: show the homepage so visitors are not stranded, but answer 404 so search
+// engines do not index endless duplicates of it.
+app.get('*', async (_req, res, next) => {
+    try {
+        const html = (await seo.renderHome('en')).replace('<meta name="robots" content="index, follow, max-image-preview:large">', '<meta name="robots" content="noindex">');
+        sendHtml(res, html, 404);
+    } catch (error) { next(error); }
 });
 
 const onListen = () => {
