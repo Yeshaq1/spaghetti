@@ -1087,6 +1087,43 @@ body[data-language='ar'] .audit-float__link:hover .audit-float__cta::after {
     .service-tile:hover .service-tile__media img { transform: scale(1.025); }
 }
 
+/* The seventh tile spans the row: copy on one side, the picture on the other. */
+.service-tile__link {
+    margin-top: 22px;
+}
+
+@media (min-width: 901px) {
+    .service-tile--wide {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        min-height: 560px;
+    }
+
+    .service-tile--wide .service-tile__copy {
+        flex: 0 0 42%;
+        max-width: none;
+        padding: 56px 24px 56px 64px;
+    }
+
+    .service-tile--wide .service-tile__title {
+        font-size: clamp(2.4rem, 3.6vw, 3.4rem);
+    }
+
+    .service-tile--wide .service-tile__media {
+        align-self: stretch;
+        margin: 40px 40px 40px 0;
+    }
+
+    body[data-language='ar'] .service-tile--wide .service-tile__copy {
+        padding: 56px 64px 56px 24px;
+    }
+
+    body[data-language='ar'] .service-tile--wide .service-tile__media {
+        margin: 40px 0 40px 40px;
+    }
+}
+
 
 /* Conversion-focused homepage: offer, evidence, then delivery detail. */
 .hero-section {
@@ -1217,3 +1254,176 @@ body[data-language='ar'] .hero-link:hover::after { transform: translateX(-3px); 
     height: clamp(520px, 72vh, 720px);
 }
 
+
+/* ── GEO answer graphic (render.js geoAnswerHtml, typed by geo-answer.js) ──
+   Drawn in HTML so it stays sharp, and sized in container units so the same markup
+   works in the homepage tile, the GEO page hero and on a phone. */
+.service-tile--live .service-tile__media {
+    display: flex;
+    align-items: center;
+    min-height: 0;
+}
+
+.geo-answer {
+    container-type: inline-size;
+    width: 100%;
+    text-align: start;
+}
+
+.geo-answer__window {
+    padding: 5.2cqi 5.6cqi 4.6cqi;
+    border-radius: 3.2cqi;
+    background: linear-gradient(180deg, #161618, #0d0d0e);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 4cqi 9cqi rgba(0, 0, 0, 0.55);
+    color: var(--color-text);
+}
+
+.geo-answer__ask {
+    width: fit-content;
+    max-width: 82%;
+    margin: 0 0 0 auto;
+    padding: 2cqi 2.6cqi;
+    border-radius: 2.4cqi 2.4cqi 0.6cqi 2.4cqi;
+    background: #2a2a2e;
+    font-size: clamp(13px, 2.5cqi, 30px);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+}
+
+[dir='rtl'] .geo-answer__ask,
+body[data-language='ar'] .geo-answer__ask {
+    margin: 0 auto 0 0;
+    border-radius: 2.4cqi 2.4cqi 2.4cqi 0.6cqi;
+}
+
+.geo-answer__type {
+    color: #fff;
+    font-weight: 600;
+}
+
+.geo-answer__caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    margin-inline: 1px 1px;
+    vertical-align: -0.18em;
+    background: #fff;
+    animation: geo-caret 1s steps(1) infinite;
+}
+
+@keyframes geo-caret { 50% { opacity: 0; } }
+
+.geo-answer__reply {
+    display: flex;
+    gap: 2cqi;
+    margin-top: 3.6cqi;
+    transition: opacity 500ms var(--ease-out), filter 500ms var(--ease-out);
+}
+
+.geo-answer__spark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 4cqi;
+    height: 4cqi;
+    min-width: 22px;
+    min-height: 22px;
+    border-radius: 50%;
+    background: var(--color-text);
+}
+
+.geo-answer__spark svg { width: 55%; height: 55%; fill: #0b0b0c; }
+
+.geo-answer__body { flex: 1; min-width: 0; }
+
+.geo-answer__lead {
+    margin: 0.5cqi 0 2.2cqi;
+    color: rgba(245, 245, 242, 0.68);
+    font-size: clamp(12px, 2.3cqi, 28px);
+}
+
+.geo-answer__item {
+    display: flex;
+    gap: 1.8cqi;
+    padding: 2.2cqi 2.4cqi;
+    border-radius: 2cqi;
+}
+
+.geo-answer__n {
+    flex: none;
+    width: 2.2cqi;
+    color: rgba(245, 245, 242, 0.3);
+    font-size: clamp(11px, 2.1cqi, 26px);
+    font-weight: 600;
+}
+
+.geo-answer__item--you {
+    background: rgba(255, 255, 255, 0.055);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 0 5cqi rgba(255, 255, 255, 0.07);
+    transition: box-shadow 600ms var(--ease-out);
+}
+
+.geo-answer__item--you .geo-answer__n { color: var(--color-text); }
+
+.geo-answer__name {
+    margin: 0;
+    font-size: clamp(14px, 2.8cqi, 34px);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+}
+
+.geo-answer__desc {
+    margin: 0.6cqi 0 0;
+    color: rgba(245, 245, 242, 0.64);
+    font-size: clamp(11px, 1.9cqi, 23px);
+    line-height: 1.45;
+}
+
+.geo-answer__cite {
+    display: inline-block;
+    margin-top: 1.3cqi;
+    padding: 0.6cqi 1.3cqi;
+    border-radius: 999px;
+    background: var(--color-text);
+    color: #0b0b0c;
+    font-size: clamp(10px, 1.55cqi, 19px);
+    font-weight: 600;
+}
+
+.geo-answer__item--muted { padding-block: 1.6cqi; }
+
+.geo-answer__lines { flex: 1; padding-top: 0.4cqi; }
+
+.geo-answer__lines i {
+    display: block;
+    height: 1.5cqi;
+    border-radius: 1cqi;
+    background: rgba(255, 255, 255, 0.11);
+}
+
+.geo-answer__lines i:first-child { width: 32%; height: 2cqi; margin-bottom: 1cqi; background: rgba(255, 255, 255, 0.15); }
+.geo-answer__lines i:last-child { width: 78%; }
+.geo-answer__item--muted:last-child .geo-answer__lines i:last-child { width: 62%; }
+
+.geo-answer__sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1cqi;
+    margin-top: 2.8cqi;
+    padding-inline-start: 6cqi;
+    transition: opacity 500ms var(--ease-out);
+}
+
+.geo-answer__sources span {
+    padding: 0.8cqi 1.6cqi;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    color: rgba(245, 245, 242, 0.6);
+    font-size: clamp(10px, 1.5cqi, 19px);
+}
+
+.geo-answer__sources .is-you { color: var(--color-text); font-weight: 600; }
+
+/* While the question is being typed, the answer "thinks". */
+.geo-answer.is-typing .geo-answer__reply { opacity: 0.28; filter: blur(1.5px); }
+.geo-answer.is-typing .geo-answer__sources { opacity: 0.28; }

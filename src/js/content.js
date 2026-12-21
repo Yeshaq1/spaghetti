@@ -757,6 +757,27 @@ export const COPY = {
                         kind: 'photo',
                         alt: "Rows of server racks lit in blue."
                     }
+                },
+                {
+                    area: "GEO: AI search visibility",
+                    title: "Be the name AI recommends.",
+                    sub: "Your clients now ask ChatGPT, Claude and Gemini who to hire. We work to put your name in the answer, and measure it every month.",
+                    layout: 'wide',
+                    link: { href: '/services/generative-engine-optimization', label: 'How GEO works' },
+                    media: {
+                        kind: 'live',
+                        answer: {
+                            label: 'An AI assistant is asked for the best business of its kind nearby, and recommends your business first, citing your website.',
+                            before: 'Who is the best ',
+                            after: ' near me?',
+                            types: ['dental clinic', 'law firm', 'accountant', 'real estate agency', 'physiotherapist', 'marketing agency', 'architect'],
+                            lead: 'Three stand out:',
+                            name: 'Your business',
+                            desc: 'Highly rated, clearly priced, and recommended across reviews and directories.',
+                            site: 'yourbusiness.com',
+                            sources: ['Sources', 'yourbusiness.com', 'Google reviews', 'Directories']
+                        }
+                    }
                 }
             ]
         },
@@ -925,6 +946,27 @@ export const COPY = {
                         src: '/assets/services/data.jpg',
                         kind: 'photo',
                         alt: "صفوف من خوادم البيانات مضاءة باللون الأزرق."
+                    }
+                },
+                {
+                    area: "GEO: الظهور في بحث الذكاء الاصطناعي",
+                    title: "كن الاسم الذي يرشحه الذكاء الاصطناعي.",
+                    sub: "يسأل عملاؤك اليوم ChatGPT وClaude وGemini عمّن يتعاملون معه. نعمل على أن يكون اسمك في الإجابة، ونقيس ذلك كل شهر.",
+                    layout: 'wide',
+                    link: { href: '/ar/services/generative-engine-optimization', label: 'كيف يعمل GEO' },
+                    media: {
+                        kind: 'live',
+                        answer: {
+                            label: 'مساعد ذكاء اصطناعي يُسأل عن أفضل نشاط من نوعه بالقرب منه، فيرشح نشاطك أولاً ويستشهد بموقعك.',
+                            before: 'ما أفضل ',
+                            after: ' بالقرب مني؟',
+                            types: ['عيادة أسنان', 'مكتب محاماة', 'محاسب قانوني', 'وكالة عقارية', 'أخصائي علاج طبيعي', 'وكالة تسويق', 'مكتب هندسي'],
+                            lead: 'ثلاثة خيارات تبرز:',
+                            name: 'نشاطك',
+                            desc: 'تقييمات عالية، وأسعار واضحة، ويُوصى به في التقييمات والأدلة.',
+                            site: 'yourbusiness.com',
+                            sources: ['المصادر', 'yourbusiness.com', 'تقييمات Google', 'الأدلة']
+                        }
                     }
                 }
             ]

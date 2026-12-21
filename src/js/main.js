@@ -3,6 +3,7 @@ import { escapeHtml, methodStepsHtml, systemsHtml, logosHtml, caseStudyCardsHtml
 import { SceneManager } from './core/SceneManager.js';
 import { ScrollManager } from './core/ScrollManager.js';
 import { Effects } from './three/Effects.js';
+import { initGeoAnswers } from './geo-answer.js';
 
 // The server picks the language from the URL (/ for English, /ar/ for Arabic) and marks
 // it on <html lang>, so every language has its own crawlable address.
@@ -135,6 +136,7 @@ class App {
         grid.querySelectorAll('.service-tile__media img').forEach((img) => {
             img.addEventListener('error', () => img.closest('.service-tile__media')?.remove());
         });
+        initGeoAnswers(grid);
     }
 
     renderLogos() {

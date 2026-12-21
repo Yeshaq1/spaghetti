@@ -51,11 +51,11 @@ app.get('/work/:slug', async (req, res, next) => {
     } catch (error) { next(error); }
 });
 
-// Region landing pages, e.g. /ai-agency/saudi-arabia and /ar/ai-agency/saudi-arabia.
-app.get(['/ai-agency/:slug', '/ar/ai-agency/:slug'], async (req, res, next) => {
+// Landing pages: regions (/ai-agency/saudi-arabia) and services (/services/generative-engine-optimization),
+// in English, Arabic (/ar/…) and Greek (/el/…) where that language exists.
+app.get(['/:base(ai-agency|services)/:slug', '/:lang(ar|el)/:base(ai-agency|services)/:slug'], async (req, res, next) => {
     try {
-        const lang = req.path.startsWith('/ar/') ? 'ar' : 'en';
-        const html = await seo.renderRegion(req.params.slug, lang);
+        const html = await seo.renderLanding(req.params.base, req.params.slug, req.params.lang || 'en');
         if (!html) return next();
         return sendHtml(res, html);
     } catch (error) { return next(error); }

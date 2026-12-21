@@ -448,6 +448,7 @@
     .service-tile { min-height: 0; border-radius: 22px; }
     .service-tile__media { flex: none; min-height: 0; aspect-ratio: 3 / 2; }
     .service-tile--diagram .service-tile__media { margin: 8px 16px 16px; }
+    .service-tile--live .service-tile__media { aspect-ratio: auto; margin: 24px 16px 16px; }
 }
 @media (max-width: 640px) {
     .service-tile__copy { padding: 28px 24px 0; }

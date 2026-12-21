@@ -27,7 +27,34 @@ export function methodStepsHtml(steps = []) {
 
 function serviceMediaHtml(media) {
     if (!media) return '';
+    if (media.kind === 'live' && media.answer) return `<figure class="service-tile__media">${geoAnswerHtml(media.answer)}</figure>`;
     return `<figure class="service-tile__media"><img src="${e(media.src)}" alt="${e(media.alt || '')}" loading="lazy" decoding="async"></figure>`;
+}
+
+// GEO: an AI assistant's answer, drawn in HTML. The business type in the question is
+// retyped in a loop by geo-answer.js; the answer (your business, first) stays put.
+// Rendered complete with the first type, so it reads correctly without JavaScript.
+export function geoAnswerHtml(answer) {
+    const types = answer.types || [];
+    const skeleton = '<div class="geo-answer__item geo-answer__item--muted"><span class="geo-answer__n">{n}</span><div class="geo-answer__lines"><i></i><i></i></div></div>';
+    return `<div class="geo-answer" role="img" aria-label="${e(answer.label)}" data-geo-answer data-types="${e(JSON.stringify(types))}">
+        <div class="geo-answer__window" aria-hidden="true">
+            <p class="geo-answer__ask">${e(answer.before)}<span class="geo-answer__type" data-geo-type>${e(types[0] || '')}</span><span class="geo-answer__caret"></span>${e(answer.after)}</p>
+            <div class="geo-answer__reply">
+                <span class="geo-answer__spark"><svg viewBox="0 0 24 24"><path d="M12 1.5c.6 5.4 2.9 8.6 10.5 10.5-7.6 1.9-9.9 5.1-10.5 10.5C11.4 17.1 9.1 13.9 1.5 12 9.1 10.1 11.4 6.9 12 1.5z"/></svg></span>
+                <div class="geo-answer__body">
+                    <p class="geo-answer__lead">${e(answer.lead)}</p>
+                    <div class="geo-answer__item geo-answer__item--you">
+                        <span class="geo-answer__n">1</span>
+                        <div><p class="geo-answer__name">${e(answer.name)}</p><p class="geo-answer__desc">${e(answer.desc)}</p><span class="geo-answer__cite">${e(answer.site)}</span></div>
+                    </div>
+                    ${skeleton.replace('{n}', '2')}
+                    ${skeleton.replace('{n}', '3')}
+                </div>
+            </div>
+            <div class="geo-answer__sources">${(answer.sources || []).map((source, index) => `<span${index === 1 ? ' class="is-you"' : ''}>${e(source)}</span>`).join('')}</div>
+        </div>
+    </div>`;
 }
 
 // What We Build: six tiles, all visible. Each carries one idea: the service name, a
@@ -35,11 +62,14 @@ function serviceMediaHtml(media) {
 export function systemsHtml(items = []) {
     return items.map((item) => {
         const kind = (item.media && item.media.kind) || 'diagram';
-        return `<article class="service-tile service-tile--${e(kind)}">
+        const wide = item.layout === 'wide' ? ' service-tile--wide' : '';
+        const link = item.link ? `<a class="hero-link service-tile__link" href="${e(item.link.href)}">${e(item.link.label)}</a>` : '';
+        return `<article class="service-tile service-tile--${e(kind)}${wide}">
                 <div class="service-tile__copy">
                     <p class="service-tile__area">${e(item.area)}</p>
                     <h3 class="service-tile__title">${e(item.title)}</h3>
                     <p class="service-tile__sub">${e(item.sub)}</p>
+                    ${link}
                 </div>
                 ${serviceMediaHtml(item.media)}
             </article>`;

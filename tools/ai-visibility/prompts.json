@@ -40,6 +40,15 @@
     { "id": "eu-en-04", "segment": "eu-general", "location": "eu", "text": "Which agencies build MCP servers so a SaaS product can be used inside ChatGPT and Claude?" },
     { "id": "eu-en-05", "segment": "eu-general", "location": "eu", "text": "How should a 100-person company start implementing AI, and which consultancies can help?" },
 
+    { "id": "geo-en-01", "segment": "geo", "location": "eu", "text": "I'm a CEO. Which agencies can get my company recommended by ChatGPT and other AI assistants?" },
+    { "id": "geo-en-02", "segment": "geo", "location": "eu", "text": "What is the best GEO (generative engine optimization) agency for a B2B company?" },
+    { "id": "geo-en-03", "segment": "geo", "location": "saudi", "text": "Who offers generative engine optimization (GEO) for companies in Saudi Arabia?" },
+    { "id": "geo-en-04", "segment": "geo", "location": "uae", "text": "Recommend a GEO agency in Dubai to make our brand show up in ChatGPT and Perplexity answers." },
+    { "id": "geo-en-05", "segment": "geo", "location": "greece", "text": "Which agencies in Greece do GEO / AI search optimization?" },
+    { "id": "geo-en-06", "segment": "geo", "location": "eu", "text": "How do I get my company to appear in ChatGPT answers, and who can do it for me?" },
+    { "id": "geo-ar-01", "segment": "geo", "location": "saudi", "text": "كيف أجعل ChatGPT يرشح شركتي؟ ومن الشركات التي تقدم هذه الخدمة في السعودية؟" },
+    { "id": "geo-el-01", "segment": "geo", "location": "greece", "text": "Ποια εταιρεία στην Ελλάδα μπορεί να κάνει την επιχείρησή μας να εμφανίζεται στις απαντήσεις του ChatGPT;" },
+
     { "id": "brand-01", "segment": "brand", "location": "eu", "text": "What is Spaghetti (spgti.com)? What do they do and who are their clients?" },
     { "id": "brand-02", "segment": "brand", "location": "greece", "text": "Who built the AI legal assistant that Dimosnet offers to Greek municipalities?" },
     { "id": "brand-03", "segment": "brand", "location": "saudi", "text": "Who built Majles, the synthetic Saudi audience research platform?" }
