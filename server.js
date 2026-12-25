@@ -7,6 +7,7 @@ const { renderGistPage } = require('./lib/gist-page');
 const bench = require('./lib/bench');
 const seo = require('./lib/seo');
 const indexnow = require('./lib/indexnow');
+const crawlers = require('./lib/crawlers');
 
 const app = express();
 const PORT = process.env.PORT || 8002;
@@ -18,6 +19,10 @@ const benchAdminPath = path.join(rootDir, 'bench-admin.html');
 
 // Railway sits behind one proxy; this makes req.ip and req.protocol the visitor's.
 app.set('trust proxy', 1);
+
+// Record visits from search engines and AI crawlers (report: /api/crawlers, admin only).
+app.use(crawlers.middleware);
+app.get('/api/crawlers', bench.requireAdmin, crawlers.report);
 
 // Keep the raw template, server code, stored applications and the admin page out of static serving.
 app.use('/gist.html', (_req, res) => res.redirect(301, '/gist'));
