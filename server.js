@@ -6,6 +6,7 @@ const { GIST_ORIGIN } = require('./lib/gist');
 const { renderGistPage } = require('./lib/gist-page');
 const bench = require('./lib/bench');
 const seo = require('./lib/seo');
+const indexnow = require('./lib/indexnow');
 
 const app = express();
 const PORT = process.env.PORT || 8002;
@@ -67,6 +68,10 @@ app.get('/robots.txt', (_req, res) => {
 
 app.get('/sitemap.xml', async (_req, res, next) => {
     try { res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(await seo.sitemapXml()); } catch (error) { next(error); }
+});
+
+app.get(`/${indexnow.KEY}.txt`, (_req, res) => {
+    res.type('text/plain').send(indexnow.KEY);
 });
 
 app.get(['/llms.txt', '/llms-full.txt'], async (_req, res, next) => {
@@ -193,6 +198,11 @@ app.get('*', async (_req, res, next) => {
 const onListen = () => {
   const hostLabel = HOST || 'localhost';
   console.log(`Server running at http://${hostLabel}:${PORT}`);
+  // After a deploy, tell IndexNow engines about every page. The delay lets Railway
+  // switch traffic to this instance first, so the key file check hits the new build.
+  if (process.env.NODE_ENV === 'production' && process.env.INDEXNOW_DISABLED !== '1') {
+    setTimeout(() => indexnow.submitSitemap(seo), 90 * 1000).unref();
+  }
 };
 
 if (HOST) {
