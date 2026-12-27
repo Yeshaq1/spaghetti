@@ -131,7 +131,8 @@ function render(data) {
 
   // Step 1: the crawler checked robots.txt, so it knows it may come in.
   html += '<tr><td class="step"><b>1 · Allowed in</b>Crawler checked our permissions</td>' + ENGINES.map((e) => {
-    const r = (reads[e.bot] || {})['/robots.txt'];
+    // Reading any page also proves it: crawlers cache robots.txt for up to a day.
+    const r = (reads[e.bot] || {})['/robots.txt'] || (lastVisit(e.bot) && { last: lastVisit(e.bot) });
     count(!!r);
     return `<td>${r ? cell('ok', '✓', day(r.last)) : cell('no', '–', 'Not yet')}</td>`;
   }).join('') + '</tr>';
