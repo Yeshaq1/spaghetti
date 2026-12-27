@@ -146,6 +146,15 @@
                 <br>Sheridan, Wyoming, United States
                 <br>Serving clients across the US and EU
             </p>
+            <!-- Real links to the market and service pages: crawlers (OpenAI's especially) find
+                 pages by following links, not sitemaps. The server swaps hrefs for /ar/. -->
+            <nav class="site-footer__markets" aria-label="Where we work" data-i18n-aria="footer.marketsLabel">
+                <span class="site-footer__markets-label" data-i18n="footer.marketsLabel">Where we work</span>
+                <a href="/ai-agency/saudi-arabia" data-i18n="footer.saudi">Saudi Arabia</a>
+                <a href="/ai-agency/uae" data-i18n="footer.uae">UAE</a>
+                <a href="/services/generative-engine-optimization" data-i18n="footer.geo">GEO</a>
+                <a href="/ar/" data-footer-lang data-i18n="footer.language">العربية</a>
+            </nav>
         </div>
         <div class="site-footer__links">
             <a href="mailto:info@spgti.com">info@spgti.com</a>

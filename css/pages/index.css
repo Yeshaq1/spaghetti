@@ -670,6 +670,20 @@ body[data-language="ar"] .method-card__number {
     flex-shrink: 0;
 }
 
+.site-footer__markets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 18px;
+    font-size: 0.86rem;
+    letter-spacing: 0.02em;
+}
+
+.site-footer__markets-label {
+    color: var(--color-soft);
+    opacity: 0.7;
+}
+
 .site-footer__links {
     display: flex;
     align-items: center;

@@ -825,7 +825,12 @@ export const COPY = {
         },
         footer: {
             cta: 'Book your free AI Discovery',
-            linkedin: 'LinkedIn'
+            linkedin: 'LinkedIn',
+            marketsLabel: 'Where we work',
+            saudi: 'Saudi Arabia',
+            uae: 'UAE',
+            geo: 'GEO',
+            language: 'العربية'
         },
         ui: {
             openMenu: 'Open navigation',
@@ -1015,7 +1020,12 @@ export const COPY = {
         },
         footer: {
             cta: 'احجز جلسة الاستكشاف المجانية',
-            linkedin: 'لينكد إن'
+            linkedin: 'لينكد إن',
+            marketsLabel: 'أين نعمل',
+            saudi: 'السعودية',
+            uae: 'الإمارات',
+            geo: 'GEO',
+            language: 'English'
         },
         ui: {
             openMenu: 'افتح القائمة',
