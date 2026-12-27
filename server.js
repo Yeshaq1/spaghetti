@@ -71,8 +71,20 @@ app.get('/robots.txt', (_req, res) => {
     res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(seo.robotsTxt());
 });
 
+let sitemapCache = null;
 app.get('/sitemap.xml', async (_req, res, next) => {
-    try { res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(await seo.sitemapXml()); } catch (error) { next(error); }
+    try {
+        // Render each page through this server so lastmod reflects real content changes.
+        // Cached for 10 minutes so a burst of sitemap requests doesn't re-render every page.
+        if (!sitemapCache || Date.now() - sitemapCache.at > 10 * 60 * 1000) {
+            const fetchHtml = async (url) => {
+                const r = await fetch(`http://127.0.0.1:${PORT}${new URL(url).pathname}`, { signal: AbortSignal.timeout(10000) });
+                return r.ok ? r.text() : null;
+            };
+            sitemapCache = { at: Date.now(), xml: await seo.sitemapXml(fetchHtml) };
+        }
+        res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(sitemapCache.xml);
+    } catch (error) { next(error); }
 });
 
 app.get(`/${indexnow.KEY}.txt`, (_req, res) => {
