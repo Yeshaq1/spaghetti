@@ -4,141 +4,189 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Crawler watch · Spaghetti</title>
+<title>Indexing progress · Spaghetti</title>
 <style>
-  :root { --bg:#0a0a0b; --card:#141416; --line:rgba(255,255,255,.08); --text:#f5f5f2; --soft:rgba(245,245,242,.6); --green:#34c759; --amber:#ffb340; --red:#ff5a52; --grey:#8e8e93; }
+  :root { --bg:#0a0a0b; --card:#141416; --line:rgba(255,255,255,.08); --text:#f5f5f2; --soft:rgba(245,245,242,.6); --green:#34c759; --amber:#ffb340; --grey:#3a3a3e; --blue:#7aa7ff; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
-  main { max-width:1180px; margin:0 auto; padding:40px 24px 80px; }
-  header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:28px; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:44px 24px 96px; }
   h1 { margin:0; font-size:2rem; letter-spacing:-.02em; }
-  h2 { margin:40px 0 14px; font-size:1.05rem; color:var(--soft); font-weight:600; letter-spacing:.01em; }
-  .sub { color:var(--soft); margin-top:6px; }
-  .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  select, button, label.chk { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:999px; padding:8px 14px; font:inherit; font-size:.9rem; cursor:pointer; }
-  label.chk input { margin-right:6px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; }
-  .card h3 { margin:0 0 2px; font-size:1rem; }
-  .card .who { color:var(--soft); font-size:.82rem; }
-  .status { display:inline-flex; align-items:center; gap:8px; margin:14px 0 8px; font-weight:600; }
-  .dot { width:10px; height:10px; border-radius:50%; background:var(--grey); }
-  .s-green .dot { background:var(--green); } .s-amber .dot { background:var(--amber); } .s-grey .dot { background:var(--grey); }
-  .meta { color:var(--soft); font-size:.84rem; }
-  .meta b { color:var(--text); font-weight:500; }
-  table { width:100%; border-collapse:collapse; font-size:.88rem; }
-  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--soft); font-weight:500; }
-  td.num { font-variant-numeric:tabular-nums; }
-  .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:.75rem; font-weight:600; }
-  .b-verified { background:rgba(52,199,89,.15); color:var(--green); }
-  .b-unverified { background:rgba(255,179,64,.14); color:var(--amber); }
-  .b-fake { background:rgba(255,90,82,.13); color:var(--red); }
-  .path { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.82rem; word-break:break-all; }
-  tr.marker td { color:#7aa7ff; font-weight:600; background:rgba(122,167,255,.06); }
-  .pages { color:var(--soft); font-size:.8rem; }
-  .note { color:var(--soft); font-size:.85rem; max-width:820px; }
-  .err { color:var(--red); }
+  h2 { margin:44px 0 12px; font-size:1rem; color:var(--soft); font-weight:600; }
+  .sub { color:var(--soft); font-size:.9rem; }
+  .progress { margin:26px 0 8px; height:12px; border-radius:6px; background:var(--grey); overflow:hidden; }
+  .progress div { height:100%; background:var(--green); transition:width .4s; }
+  .score { font-size:1.15rem; font-weight:600; margin-top:12px; }
+  .goal { margin-top:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+  tr:last-child td { border-bottom:0; }
+  thead th { vertical-align:bottom; font-weight:600; }
+  thead th small { display:block; font-weight:400; color:var(--soft); font-size:.78rem; margin-top:2px; }
+  td.step { color:var(--soft); width:230px; }
+  td.step b { color:var(--text); font-weight:500; display:block; }
+  .cell { display:inline-flex; align-items:center; gap:8px; font-size:.86rem; white-space:nowrap; }
+  .dot { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:.75rem; font-weight:700; color:#000; flex:none; }
+  .ok .dot { background:var(--green); } .old .dot { background:var(--amber); } .no .dot { background:var(--grey); color:var(--soft); }
+  .no { color:var(--soft); }
+  .check a { color:var(--blue); font-size:.84rem; text-decoration:none; }
+  .check label { display:flex; align-items:flex-start; gap:6px; font-size:.8rem; margin-top:6px; cursor:pointer; color:var(--soft); }
+  .legend { display:flex; gap:18px; flex-wrap:wrap; margin-top:12px; font-size:.82rem; color:var(--soft); }
+  .legend .cell { color:var(--soft); }
+  .feed .row { padding:11px 18px; border-bottom:1px solid var(--line); display:flex; gap:16px; font-size:.9rem; }
+  .feed .row:last-child { border-bottom:0; }
+  .feed .t { color:var(--soft); min-width:120px; font-size:.84rem; }
+  .feed .you { color:var(--blue); font-weight:600; }
+  .path { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.82rem; }
+  details { margin-top:44px; } summary { cursor:pointer; color:var(--soft); }
+  details table { font-size:.84rem; } details td, details th { padding:7px 10px; }
+  .err { color:#ff5a52; }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div>
-      <h1>Crawler watch</h1>
-      <div class="sub" id="sub">Loading…</div>
-    </div>
-    <div class="controls">
-      <select id="days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
-      <label class="chk"><input type="checkbox" id="showFake">Show fake</label>
-      <button id="refresh">Refresh</button>
-    </div>
-  </header>
+  <h1>Have the AI engines picked up our new site?</h1>
+  <div class="sub" id="updated">Loading…</div>
 
-  <p class="note">Only <b>verified</b> visits count: the IP is checked against the operator's published list (OpenAI, Anthropic, Perplexity) or reverse DNS (Google, Bing, Apple). <b>Fake</b> means something used a bot's name from another IP, such as SEO tools or our own tests. The key milestone is a search crawler fetching real pages, not just <span class="path">robots.txt</span>.</p>
+  <div class="progress"><div id="bar" style="width:0"></div></div>
+  <div class="score" id="score"></div>
+  <div class="sub goal">We're good when every box below is green: each engine has read every key page and shows it in search. Steps go 1 → 2 → 3; an engine reads a page days before it shows up in results.</div>
 
-  <h2>Milestones</h2>
-  <div class="grid" id="milestones"></div>
+  <h2>Progress by engine</h2>
+  <div class="card"><table id="grid"></table></div>
+  <div class="legend">
+    <span class="cell ok"><span class="dot">✓</span>Done (date = last verified read)</span>
+    <span class="cell old"><span class="dot">!</span>Read the old version: needs a re-read</span>
+    <span class="cell no"><span class="dot">–</span>Not yet</span>
+  </div>
 
-  <h2>All bots</h2>
-  <div class="card" style="padding:6px 12px"><table id="bots"></table></div>
+  <h2 id="feedTitle">What happened since your actions</h2>
+  <div class="card feed" id="feed"></div>
 
-  <h2>Recent visits</h2>
-  <div class="card" style="padding:6px 12px"><table id="recent"></table></div>
+  <details>
+    <summary>Technical details: every bot, verified visits only</summary>
+    <div class="card" style="margin-top:12px"><table id="bots"></table></div>
+    <p class="sub">"Verified" = the visit came from the company's published IP ranges (or confirmed reverse DNS). Anything using a bot's name from another IP (SEO tools, our own tests) is ignored on this page.</p>
+  </details>
 </main>
 <script>
-// Dated events shown in the visit list, so crawler activity can be read against them.
-const MARKERS = [
-  { at: '2026-12-25T16:40:00Z', label: 'Crawler log fixed to record real visitor IPs (earlier entries may show as fake)' },
-  { at: '2026-12-27T11:48:00Z', label: 'Homepage footer links to Saudi, UAE, GEO and Arabic pages deployed' },
-  { at: '2026-12-27T12:05:00Z', label: 'Brave re-fetch requested (approx. time) for homepage and key pages' },
-  { at: '2026-12-27T12:20:00Z', label: 'Medium article #1 published (links to GEO page)' },
-];
+// ----- What we track -----
+// Each engine: the crawler that feeds its search, and how to check by hand whether we show up.
 const ENGINES = [
-  { bot: 'OAI-SearchBot', name: 'ChatGPT search index', who: 'OpenAI · decides what ChatGPT search can find' },
-  { bot: 'ChatGPT-User', name: 'ChatGPT live visits', who: 'OpenAI · opens pages when a user asks' },
-  { bot: 'Claude-SearchBot', name: 'Claude search', who: 'Anthropic · search quality crawler' },
-  { bot: 'Claude-User', name: 'Claude live visits', who: 'Anthropic · opens pages when a user asks' },
-  { bot: 'Googlebot', name: 'Google / Gemini', who: 'Google Search index, also used by Gemini' },
-  { bot: 'Bingbot', name: 'Bing / Copilot', who: 'Microsoft · Bing index and Copilot' },
-  { bot: 'GPTBot', name: 'OpenAI training', who: 'OpenAI · model training, not search' },
-  { bot: 'ClaudeBot', name: 'Claude training', who: 'Anthropic · model training, not search' },
-  { bot: 'PerplexityBot', name: 'Perplexity search', who: 'Perplexity index' },
+  { id: 'chatgpt', name: 'ChatGPT', bot: 'OAI-SearchBot', note: 'The main goal',
+    check: { label: 'Ask ChatGPT', url: 'https://chatgpt.com/?hints=search&q=' + encodeURIComponent('site:spgti.com "We build AI that pays for itself"'), hint: 'It describes the current homepage, not "AI systems for real operations"' } },
+  { id: 'claude', name: 'Claude', bot: 'Claude-SearchBot', note: 'Its search mostly comes from Brave',
+    check: { label: 'Check Brave', url: 'https://search.brave.com/search?q=' + encodeURIComponent('site:spgti.com AI'), hint: 'More than one result, with the new titles' } },
+  { id: 'google', name: 'Google + Gemini', bot: 'Googlebot', note: 'Gemini uses Google\'s index',
+    check: { label: 'Check Google', url: 'https://www.google.com/search?q=' + encodeURIComponent('site:spgti.com/services/generative-engine-optimization'), hint: 'The GEO page is listed' } },
+  { id: 'bing', name: 'Bing + Copilot', bot: 'Bingbot', note: 'Copilot uses Bing\'s index',
+    check: { label: 'Check Bing', url: 'https://www.bing.com/search?q=' + encodeURIComponent('site:spgti.com/services/generative-engine-optimization'), hint: 'The GEO page is listed' } },
 ];
+// Key pages. `changed` = when the page last changed meaningfully; a read before that saw the old version.
+const PAGES = [
+  { path: '/', name: 'Homepage', changed: '2026-12-27T11:48:00Z' },
+  { path: '/services/generative-engine-optimization', name: 'GEO service page' },
+  { path: '/ai-agency/saudi-arabia', name: 'Saudi Arabia page' },
+  { path: '/ai-agency/uae', name: 'UAE page' },
+  { path: '/ar/', name: 'Arabic homepage' },
+];
+// Things we did, so the feed shows what followed them. Add new ones at the end.
+const ACTIONS = [
+  { at: '2026-12-27T11:48:00Z', label: 'Homepage footer now links to the Saudi, UAE, GEO and Arabic pages' },
+  { at: '2026-12-27T12:05:00Z', label: 'Asked Brave to re-fetch the homepage and key pages' },
+  { at: '2026-12-27T12:20:00Z', label: 'Published Medium article #1, linking to the GEO page' },
+];
+const LIVE = { 'ChatGPT-User': 'ChatGPT opened a page for someone', 'Claude-User': 'Claude opened a page for someone' };
+
+// ----- Helpers -----
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const when = (iso) => {
-  if (!iso) return '—';
-  const d = new Date(iso); const mins = Math.round((Date.now() - d) / 60000);
-  const rel = mins < 60 ? `${mins} min ago` : mins < 2880 ? `${Math.round(mins / 60)} h ago` : `${Math.round(mins / 1440)} days ago`;
-  return `${d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} <span class="meta">(${rel})</span>`;
-};
+const day = (iso) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+const stamp = (iso) => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const ago = (iso) => { if (!iso) return 'never'; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+const cell = (cls, icon, text) => `<span class="cell ${cls}"><span class="dot">${icon}</span>${text}</span>`;
+const isPage = (p) => !/^\/(robots\.txt|sitemap\.xml|llms(-full)?\.txt)/.test(p) && !/^\/[0-9a-f]{32}\.txt$/.test(p);
+const seenKey = (id) => `indexed:${id}`;
+const pageName = (p) => (PAGES.find((x) => x.path === p) || {}).name || `<span class="path">${esc(p)}</span>`;
+let last = null;
 
 async function load() {
-  $('sub').textContent = 'Loading…';
   try {
-    const r = await fetch(`/api/crawlers?days=${$('days').value}`, { credentials: 'same-origin' });
+    const r = await fetch('/api/crawlers?days=90', { credentials: 'same-origin' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    render(await r.json());
-  } catch (e) { $('sub').innerHTML = `<span class="err">Could not load: ${esc(e.message)}</span>`; }
+    last = await r.json();
+    render(last);
+  } catch (e) { $('updated').innerHTML = `<span class="err">Could not load: ${esc(e.message)}</span>`; }
 }
 
 function render(data) {
-  const byBot = Object.fromEntries(data.bots.map((b) => [b.bot, b]));
-  $('sub').innerHTML = `${data.totalHits} bot visits recorded · updated ${new Date(data.generatedAt).toLocaleTimeString()} · refreshes every minute`;
+  const reads = data.reads || {};
+  $('updated').textContent = `Updated ${new Date(data.generatedAt).toLocaleTimeString()} · refreshes every minute · last 90 days of verified crawler visits`;
+  let done = 0, total = 0;
+  const count = (ok) => { total++; if (ok) done++; };
+  const lastVisit = (bot) => Object.values(reads[bot] || {}).reduce((a, r) => (r.last > a ? r.last : a), '');
 
-  $('milestones').innerHTML = ENGINES.map((e) => {
-    const b = byBot[e.bot];
-    let cls = 's-grey', label = 'No verified visits';
-    if (b?.lastVerifiedPage) { cls = 's-green'; label = 'Fetching pages'; }
-    else if (b?.verified) { cls = 's-amber'; label = 'Only checks robots.txt'; }
-    else if (b?.unverified) { cls = 's-amber'; label = 'Visits, not verifiable'; }
-    return `<div class="card ${cls}">
-      <h3>${esc(e.name)}</h3><div class="who">${esc(e.bot)} · ${esc(e.who)}</div>
-      <div class="status"><span class="dot"></span>${label}</div>
-      <div class="meta">Verified visits: <b>${b?.verified || 0}</b>${b?.fake ? ` · fake: ${b.fake}` : ''}</div>
-      <div class="meta">Last verified page fetch: <b>${when(b?.lastVerifiedPage)}</b></div>
-      <div class="meta">First verified page fetch: <b>${when(b?.firstVerifiedPage)}</b></div>
-    </div>`;
-  }).join('');
+  let html = '<thead><tr><th></th>' + ENGINES.map((e) =>
+    `<th>${e.name}<small>${e.note}</small><small>Last visit: ${ago(lastVisit(e.bot))}</small></th>`).join('') + '</tr></thead><tbody>';
 
-  $('bots').innerHTML = `<tr><th>Bot</th><th>Verified</th><th>Unverified</th><th>Fake</th><th>Last verified</th><th>Pages fetched (excl. fake)</th></tr>` +
-    data.bots.map((b) => `<tr><td>${esc(b.bot)}</td><td class="num">${b.verified || 0}</td><td class="num">${b.unverified || 0}</td><td class="num">${b.fake || 0}</td>
-      <td>${when(b.lastVerified)}</td><td class="pages">${b.pages.slice(0, 6).map((p) => `<span class="path">${esc(p.path)}</span> ×${p.hits}`).join('<br>') || '—'}</td></tr>`).join('');
+  // Step 1: the crawler checked robots.txt, so it knows it may come in.
+  html += '<tr><td class="step"><b>1 · Allowed in</b>Crawler checked our permissions</td>' + ENGINES.map((e) => {
+    const r = (reads[e.bot] || {})['/robots.txt'];
+    count(!!r);
+    return `<td>${r ? cell('ok', '✓', day(r.last)) : cell('no', '–', 'Not yet')}</td>`;
+  }).join('') + '</tr>';
 
-  const showFake = $('showFake').checked;
-  const rows = data.recent.filter((h) => showFake || h.check !== 'fake');
-  const items = [...rows.map((h) => ({ type: 'hit', at: h.at, h })), ...MARKERS.map((m) => ({ type: 'marker', at: m.at, m }))]
-    .sort((a, b) => b.at.localeCompare(a.at));
-  const oldest = rows.length ? rows[rows.length - 1].at : new Date().toISOString();
-  $('recent').innerHTML = `<tr><th>When</th><th>Bot</th><th>Check</th><th>Page</th><th>Status</th><th>IP</th></tr>` +
-    items.filter((i) => i.type === 'hit' || i.at >= oldest).map((i) => i.type === 'marker'
-      ? `<tr class="marker"><td>${when(i.m.at)}</td><td colspan="5">▸ ${esc(i.m.label)}</td></tr>`
-      : `<tr><td>${when(i.h.at)}</td><td>${esc(i.h.bot)}</td><td><span class="badge b-${esc(i.h.check)}">${esc(i.h.check)}</span></td>
-         <td class="path">${esc(i.h.path)}</td><td class="num">${esc(i.h.status)}</td><td class="path">${esc(i.h.ip)}</td></tr>`).join('');
+  // Step 2: the crawler read each key page, in its current version.
+  PAGES.forEach((p, i) => {
+    html += `<tr><td class="step"><b>2${'abcde'[i]} · Read ${p.name}</b><span class="path">${esc(p.path)}</span></td>` + ENGINES.map((e) => {
+      const r = (reads[e.bot] || {})[p.path];
+      const fresh = !!r && (!p.changed || r.last >= p.changed);
+      count(fresh);
+      return `<td>${!r ? cell('no', '–', 'Not yet') : fresh ? cell('ok', '✓', day(r.last)) : cell('old', '!', `Old version (${day(r.last)})`)}</td>`;
+    }).join('') + '</tr>';
+  });
+
+  // Step 3: shows in search. Server logs can't see an index, so this is a quick check ticked by hand.
+  html += '<tr><td class="step"><b>3 · Shows in search</b>Check by hand, then tick</td>' + ENGINES.map((e) => {
+    const seen = localStorage.getItem(seenKey(e.id));
+    count(!!seen);
+    return `<td class="check">${seen ? cell('ok', '✓', `Yes (${day(seen)})`) : cell('no', '–', 'Not confirmed')}
+      <div><a href="${e.check.url}" target="_blank" rel="noopener">${e.check.label} ↗</a></div>
+      <label><input type="checkbox" data-engine="${e.id}" ${seen ? 'checked' : ''}> ${esc(e.check.hint)}</label></td>`;
+  }).join('') + '</tr></tbody>';
+  $('grid').innerHTML = html;
+
+  $('bar').style.width = `${Math.round((done / total) * 100)}%`;
+  $('score').textContent = done === total ? `All ${total} steps done. We're good.` : `${done} of ${total} steps done`;
+
+  // Feed: verified page reads by the tracked crawlers and live opens, plus our actions.
+  const tracked = new Set([...ENGINES.map((e) => e.bot), ...Object.keys(LIVE)]);
+  const botName = (b) => (ENGINES.find((e) => e.bot === b) || {}).name;
+  const events = data.recent.filter((h) => h.check === 'verified' && tracked.has(h.bot) && h.at >= ACTIONS[0].at && isPage(h.path))
+    .map((h) => {
+      const page = pageName(h.path.split('?')[0]);
+      return { at: h.at, html: LIVE[h.bot] ? `${LIVE[h.bot]}: ${page}` : `<b>${esc(botName(h.bot))}</b> read: ${page}` };
+    })
+    .concat(ACTIONS.map((a) => ({ at: a.at, you: true, html: `<span class="you">You: ${esc(a.label)}</span>` })))
+    .sort((x, y) => y.at.localeCompare(x.at));
+  const lastAction = ACTIONS[ACTIONS.length - 1];
+  const nothingNew = !events.some((e) => !e.you && e.at > lastAction.at);
+  $('feed').innerHTML = (nothingNew ? `<div class="row"><div class="t">Now</div><div>No crawler has read a page since your last action (${ago(lastAction.at)}). New links usually take days to be followed.</div></div>` : '') +
+    events.slice(0, 30).map((e) => `<div class="row"><div class="t">${stamp(e.at)}</div><div>${e.html}</div></div>`).join('');
+
+  $('bots').innerHTML = '<tr><th>Bot</th><th>Verified visits</th><th>Last verified visit</th><th>Last page read</th><th>Pages read</th></tr>' +
+    data.bots.filter((x) => x.verified).map((x) => {
+      const pages = Object.keys(reads[x.bot] || {}).filter(isPage);
+      return `<tr><td class="path">${esc(x.bot)}</td><td>${x.verified}</td><td>${ago(x.lastVerified)}</td><td>${ago(x.lastVerifiedPage)}</td><td class="path">${pages.slice(0, 8).map(esc).join('<br>') || '–'}</td></tr>`;
+    }).join('');
 }
 
-$('refresh').onclick = load; $('days').onchange = load; $('showFake').onchange = load;
+document.addEventListener('change', (ev) => {
+  const id = ev.target.dataset?.engine;
+  if (!id) return;
+  if (ev.target.checked) localStorage.setItem(seenKey(id), new Date().toISOString()); else localStorage.removeItem(seenKey(id));
+  if (last) render(last);
+});
 load(); setInterval(load, 60000);
 </script>
 </body>
