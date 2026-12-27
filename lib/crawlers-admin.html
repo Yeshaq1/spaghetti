@@ -29,6 +29,8 @@
   .dot { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:.75rem; font-weight:700; color:#000; flex:none; }
   .ok .dot { background:var(--green); } .old .dot { background:var(--amber); } .no .dot { background:var(--grey); color:var(--soft); }
   .no { color:var(--soft); }
+  .info .dot { background:var(--blue); font-size:.6rem; }
+  td.divider { color:var(--soft); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; padding-top:22px; background:rgba(255,255,255,.02); }
   .check a { color:var(--blue); font-size:.84rem; text-decoration:none; }
   .check label { display:flex; align-items:flex-start; gap:6px; font-size:.8rem; margin-top:6px; cursor:pointer; color:var(--soft); }
   .legend { display:flex; gap:18px; flex-wrap:wrap; margin-top:12px; font-size:.82rem; color:var(--soft); }
@@ -58,7 +60,12 @@
     <span class="cell ok"><span class="dot">✓</span>Done (date = last verified read)</span>
     <span class="cell old"><span class="dot">!</span>Read the old version: needs a re-read</span>
     <span class="cell no"><span class="dot">–</span>Not yet</span>
+    <span class="cell info"><span class="dot">●</span>Visited (for information only)</span>
   </div>
+
+  <h2>Every page: which crawler has read it</h2>
+  <div class="sub" style="margin:-6px 0 12px">All pages in the sitemap, plus any other URL a crawler fetched. Date = last verified read. Not counted in the progress bar.</div>
+  <div class="card"><table id="all"></table></div>
 
   <h2 id="feedTitle">What happened since your actions</h2>
   <div class="card feed" id="feed"></div>
@@ -73,9 +80,9 @@
 // ----- What we track -----
 // Each engine: the crawler that feeds its search, and how to check by hand whether we show up.
 const ENGINES = [
-  { id: 'chatgpt', name: 'ChatGPT', bot: 'OAI-SearchBot', note: 'The main goal',
+  { id: 'chatgpt', name: 'ChatGPT', bot: 'OAI-SearchBot', training: 'GPTBot', live: 'ChatGPT-User', note: 'The main goal',
     check: { label: 'Ask ChatGPT', url: 'https://chatgpt.com/?hints=search&q=' + encodeURIComponent('site:spgti.com "We build AI that pays for itself"'), hint: 'It describes the current homepage, not "AI systems for real operations"' } },
-  { id: 'claude', name: 'Claude', bot: 'Claude-SearchBot', note: 'Its search mostly comes from Brave',
+  { id: 'claude', name: 'Claude', bot: 'Claude-SearchBot', training: 'ClaudeBot', live: 'Claude-User', note: 'Its search mostly comes from Brave',
     check: { label: 'Check Brave', url: 'https://search.brave.com/search?q=' + encodeURIComponent('site:spgti.com AI'), hint: 'More than one result, with the new titles' } },
   { id: 'google', name: 'Google + Gemini', bot: 'Googlebot', note: 'Gemini uses Google\'s index',
     check: { label: 'Check Google', url: 'https://www.google.com/search?q=' + encodeURIComponent('site:spgti.com/services/generative-engine-optimization'), hint: 'The GEO page is listed' } },
@@ -109,11 +116,16 @@ const isPage = (p) => !/^\/(robots\.txt|sitemap\.xml|llms(-full)?\.txt)/.test(p)
 const seenKey = (id) => `indexed:${id}`;
 const pageName = (p) => (PAGES.find((x) => x.path === p) || {}).name || `<span class="path">${esc(p)}</span>`;
 let last = null;
+let sitemap = [];
 
 async function load() {
   try {
-    const r = await fetch('/api/crawlers?days=90', { credentials: 'same-origin' });
+    const [r, sm] = await Promise.all([
+      fetch('/api/crawlers?days=90', { credentials: 'same-origin' }),
+      sitemap.length ? null : fetch('/sitemap.xml').then((x) => x.text()).catch(() => ''),
+    ]);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    if (sm) sitemap = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
     last = await r.json();
     render(last);
   } catch (e) { $('updated').innerHTML = `<span class="err">Could not load: ${esc(e.message)}</span>`; }
@@ -127,7 +139,7 @@ function render(data) {
   const lastVisit = (bot) => Object.values(reads[bot] || {}).reduce((a, r) => (r.last > a ? r.last : a), '');
 
   let html = '<thead><tr><th></th>' + ENGINES.map((e) =>
-    `<th>${e.name}<small>${e.note}</small><small>Last visit: ${ago(lastVisit(e.bot))}</small></th>`).join('') + '</tr></thead><tbody>';
+    `<th>${e.name}<small>${e.note}</small><small>Search crawler last visit: ${ago(lastVisit(e.bot))}</small></th>`).join('') + '</tr></thead><tbody>';
 
   // Step 1: the crawler checked robots.txt, so it knows it may come in.
   html += '<tr><td class="step"><b>1 · Allowed in</b>Crawler checked our permissions</td>' + ENGINES.map((e) => {
@@ -154,15 +166,30 @@ function render(data) {
     return `<td class="check">${seen ? cell('ok', '✓', `Yes (${day(seen)})`) : cell('no', '–', 'Not confirmed')}
       <div><a href="${e.check.url}" target="_blank" rel="noopener">${e.check.label} ↗</a></div>
       <label><input type="checkbox" data-engine="${e.id}" ${seen ? 'checked' : ''}> ${esc(e.check.hint)}</label></td>`;
-  }).join('') + '</tr></tbody>';
+  }).join('') + '</tr>';
+
+  // Other bots from the same company: shown for the full picture, not counted in progress.
+  const other = (key, none) => ENGINES.map((e) => {
+    const bot = e[key];
+    if (!bot) return `<td>${cell('no', '–', none)}</td>`;
+    const pages = Object.entries(reads[bot] || {}).filter(([p]) => isPage(p));
+    if (!pages.length) return `<td>${cell('no', '–', 'No visits')} <span class="path" style="opacity:.5">${bot}</span></td>`;
+    const lastRead = pages.reduce((a, [, r]) => (r.last > a ? r.last : a), '');
+    return `<td>${cell('info', '●', `${pages.length} page${pages.length > 1 ? 's' : ''}, last ${day(lastRead)}`)}<div class="path" style="opacity:.5">${bot}</div></td>`;
+  }).join('');
+  html += `<tr><td colspan="${ENGINES.length + 1}" class="divider">Other visits from the same company (not counted above)</td></tr>`;
+  html += '<tr><td class="step"><b>Training crawler</b>Collects pages for future models. Doesn\'t put you in search results</td>' + other('training', 'No separate bot') + '</tr>';
+  html += '<tr><td class="step"><b>Opened live for someone</b>A user\'s question made the assistant open the page (includes our own tests)</td>' + other('live', 'Not visible') + '</tr></tbody>';
   $('grid').innerHTML = html;
+
+  renderAll(reads);
 
   $('bar').style.width = `${Math.round((done / total) * 100)}%`;
   $('score').textContent = done === total ? `All ${total} steps done. We're good.` : `${done} of ${total} steps done`;
 
   // Feed: verified page reads by the tracked crawlers and live opens, plus our actions.
-  const tracked = new Set([...ENGINES.map((e) => e.bot), ...Object.keys(LIVE)]);
-  const botName = (b) => (ENGINES.find((e) => e.bot === b) || {}).name;
+  const tracked = new Set([...ENGINES.map((e) => e.bot), ...ENGINES.map((e) => e.training).filter(Boolean), ...Object.keys(LIVE)]);
+  const botName = (b) => { const e = ENGINES.find((x) => x.bot === b || x.training === b); return e.training === b ? `${e.name} training crawler` : `${e.name} search`; };
   const events = data.recent.filter((h) => h.check === 'verified' && tracked.has(h.bot) && h.at >= ACTIONS[0].at && isPage(h.path))
     .map((h) => {
       const page = pageName(h.path.split('?')[0]);
@@ -180,6 +207,39 @@ function render(data) {
       const pages = Object.keys(reads[x.bot] || {}).filter(isPage);
       return `<tr><td class="path">${esc(x.bot)}</td><td>${x.verified}</td><td>${ago(x.lastVerified)}</td><td>${ago(x.lastVerifiedPage)}</td><td class="path">${pages.slice(0, 8).map(esc).join('<br>') || '–'}</td></tr>`;
     }).join('');
+}
+
+// Every page x every crawler: search bots per engine, then the training and live bots.
+function renderAll(reads) {
+  const cols = [
+    ...ENGINES.map((e) => ({ label: `${e.name} search`, bots: [e.bot] })),
+    { label: 'AI training', bots: ['GPTBot', 'ClaudeBot'], tag: true },
+    { label: 'Opened live for someone', bots: ['ChatGPT-User', 'Claude-User'], tag: true },
+  ];
+  const readPaths = Object.values(reads).flatMap((byPath) => Object.keys(byPath)).filter(isPage);
+  const extra = [...new Set(readPaths)].filter((p) => !sitemap.includes(p)).sort();
+  const rows = [...sitemap, ...extra];
+  const short = { GPTBot: 'OpenAI', ClaudeBot: 'Claude', 'ChatGPT-User': 'ChatGPT', 'Claude-User': 'Claude' };
+
+  const head = '<thead><tr><th>Page</th>' + cols.map((c) => {
+    const n = rows.filter((p) => c.bots.some((b) => (reads[b] || {})[p])).length;
+    return `<th>${c.label}<small>${n} of ${rows.length} pages</small></th>`;
+  }).join('') + '</tr></thead>';
+
+  const body = rows.map((p) => {
+    const changed = (PAGES.find((x) => x.path === p) || {}).changed;
+    const note = sitemap.includes(p) ? '' : ' <small style="color:var(--amber)">not in sitemap</small>';
+    return `<tr><td class="path">${esc(p)}${note}</td>` + cols.map((c) => {
+      const hits = c.bots.map((b) => [b, (reads[b] || {})[p]]).filter(([, r]) => r);
+      if (!hits.length) return `<td>${cell('no', '–', '')}</td>`;
+      return '<td>' + hits.map(([b, r]) => {
+        const label = c.tag ? `${short[b]} ${day(r.last)}` : day(r.last);
+        const cls = c.tag ? 'info' : changed && r.last < changed ? 'old' : 'ok';
+        return cell(cls, cls === 'old' ? '!' : cls === 'info' ? '●' : '✓', label);
+      }).join('<br>') + '</td>';
+    }).join('') + '</tr>';
+  }).join('');
+  $('all').innerHTML = head + '<tbody>' + body + '</tbody>';
 }
 
 document.addEventListener('change', (ev) => {
