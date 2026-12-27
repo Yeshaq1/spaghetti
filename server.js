@@ -23,6 +23,7 @@ app.set('trust proxy', 1);
 // Record visits from search engines and AI crawlers (report: /api/crawlers, admin only).
 app.use(crawlers.middleware);
 app.get('/api/crawlers', bench.requireAdmin, crawlers.report);
+app.get('/admin/crawlers', bench.requireAdmin, (_req, res) => res.sendFile(path.join(__dirname, 'lib', 'crawlers-admin.html')));
 
 // Keep the raw template, server code, stored applications and the admin page out of static serving.
 app.use('/gist.html', (_req, res) => res.redirect(301, '/gist'));

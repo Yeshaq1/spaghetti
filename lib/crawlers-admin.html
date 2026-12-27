@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Crawler watch · Spaghetti</title>
+<style>
+  :root { --bg:#0a0a0b; --card:#141416; --line:rgba(255,255,255,.08); --text:#f5f5f2; --soft:rgba(245,245,242,.6); --green:#34c759; --amber:#ffb340; --red:#ff5a52; --grey:#8e8e93; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:40px 24px 80px; }
+  header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:28px; }
+  h1 { margin:0; font-size:2rem; letter-spacing:-.02em; }
+  h2 { margin:40px 0 14px; font-size:1.05rem; color:var(--soft); font-weight:600; letter-spacing:.01em; }
+  .sub { color:var(--soft); margin-top:6px; }
+  .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  select, button, label.chk { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:999px; padding:8px 14px; font:inherit; font-size:.9rem; cursor:pointer; }
+  label.chk input { margin-right:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; }
+  .card h3 { margin:0 0 2px; font-size:1rem; }
+  .card .who { color:var(--soft); font-size:.82rem; }
+  .status { display:inline-flex; align-items:center; gap:8px; margin:14px 0 8px; font-weight:600; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--grey); }
+  .s-green .dot { background:var(--green); } .s-amber .dot { background:var(--amber); } .s-grey .dot { background:var(--grey); }
+  .meta { color:var(--soft); font-size:.84rem; }
+  .meta b { color:var(--text); font-weight:500; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--soft); font-weight:500; }
+  td.num { font-variant-numeric:tabular-nums; }
+  .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:.75rem; font-weight:600; }
+  .b-verified { background:rgba(52,199,89,.15); color:var(--green); }
+  .b-unverified { background:rgba(255,179,64,.14); color:var(--amber); }
+  .b-fake { background:rgba(255,90,82,.13); color:var(--red); }
+  .path { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.82rem; word-break:break-all; }
+  tr.marker td { color:#7aa7ff; font-weight:600; background:rgba(122,167,255,.06); }
+  .pages { color:var(--soft); font-size:.8rem; }
+  .note { color:var(--soft); font-size:.85rem; max-width:820px; }
+  .err { color:var(--red); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Crawler watch</h1>
+      <div class="sub" id="sub">Loading…</div>
+    </div>
+    <div class="controls">
+      <select id="days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+      <label class="chk"><input type="checkbox" id="showFake">Show fake</label>
+      <button id="refresh">Refresh</button>
+    </div>
+  </header>
+
+  <p class="note">Only <b>verified</b> visits count: the IP is checked against the operator's published list (OpenAI, Anthropic, Perplexity) or reverse DNS (Google, Bing, Apple). <b>Fake</b> means something used a bot's name from another IP, such as SEO tools or our own tests. The key milestone is a search crawler fetching real pages, not just <span class="path">robots.txt</span>.</p>
+
+  <h2>Milestones</h2>
+  <div class="grid" id="milestones"></div>
+
+  <h2>All bots</h2>
+  <div class="card" style="padding:6px 12px"><table id="bots"></table></div>
+
+  <h2>Recent visits</h2>
+  <div class="card" style="padding:6px 12px"><table id="recent"></table></div>
+</main>
+<script>
+// Dated events shown in the visit list, so crawler activity can be read against them.
+const MARKERS = [
+  { at: '2026-12-25T16:40:00Z', label: 'Crawler log fixed to record real visitor IPs (earlier entries may show as fake)' },
+  { at: '2026-12-27T11:48:00Z', label: 'Homepage footer links to Saudi, UAE, GEO and Arabic pages deployed' },
+  { at: '2026-12-27T12:05:00Z', label: 'Brave re-fetch requested (approx. time) for homepage and key pages' },
+  { at: '2026-12-27T12:20:00Z', label: 'Medium article #1 published (links to GEO page)' },
+];
+const ENGINES = [
+  { bot: 'OAI-SearchBot', name: 'ChatGPT search index', who: 'OpenAI · decides what ChatGPT search can find' },
+  { bot: 'ChatGPT-User', name: 'ChatGPT live visits', who: 'OpenAI · opens pages when a user asks' },
+  { bot: 'Claude-SearchBot', name: 'Claude search', who: 'Anthropic · search quality crawler' },
+  { bot: 'Claude-User', name: 'Claude live visits', who: 'Anthropic · opens pages when a user asks' },
+  { bot: 'Googlebot', name: 'Google / Gemini', who: 'Google Search index, also used by Gemini' },
+  { bot: 'Bingbot', name: 'Bing / Copilot', who: 'Microsoft · Bing index and Copilot' },
+  { bot: 'GPTBot', name: 'OpenAI training', who: 'OpenAI · model training, not search' },
+  { bot: 'ClaudeBot', name: 'Claude training', who: 'Anthropic · model training, not search' },
+  { bot: 'PerplexityBot', name: 'Perplexity search', who: 'Perplexity index' },
+];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const when = (iso) => {
+  if (!iso) return '—';
+  const d = new Date(iso); const mins = Math.round((Date.now() - d) / 60000);
+  const rel = mins < 60 ? `${mins} min ago` : mins < 2880 ? `${Math.round(mins / 60)} h ago` : `${Math.round(mins / 1440)} days ago`;
+  return `${d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} <span class="meta">(${rel})</span>`;
+};
+
+async function load() {
+  $('sub').textContent = 'Loading…';
+  try {
+    const r = await fetch(`/api/crawlers?days=${$('days').value}`, { credentials: 'same-origin' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    render(await r.json());
+  } catch (e) { $('sub').innerHTML = `<span class="err">Could not load: ${esc(e.message)}</span>`; }
+}
+
+function render(data) {
+  const byBot = Object.fromEntries(data.bots.map((b) => [b.bot, b]));
+  $('sub').innerHTML = `${data.totalHits} bot visits recorded · updated ${new Date(data.generatedAt).toLocaleTimeString()} · refreshes every minute`;
+
+  $('milestones').innerHTML = ENGINES.map((e) => {
+    const b = byBot[e.bot];
+    let cls = 's-grey', label = 'No verified visits';
+    if (b?.lastVerifiedPage) { cls = 's-green'; label = 'Fetching pages'; }
+    else if (b?.verified) { cls = 's-amber'; label = 'Only checks robots.txt'; }
+    else if (b?.unverified) { cls = 's-amber'; label = 'Visits, not verifiable'; }
+    return `<div class="card ${cls}">
+      <h3>${esc(e.name)}</h3><div class="who">${esc(e.bot)} · ${esc(e.who)}</div>
+      <div class="status"><span class="dot"></span>${label}</div>
+      <div class="meta">Verified visits: <b>${b?.verified || 0}</b>${b?.fake ? ` · fake: ${b.fake}` : ''}</div>
+      <div class="meta">Last verified page fetch: <b>${when(b?.lastVerifiedPage)}</b></div>
+      <div class="meta">First verified page fetch: <b>${when(b?.firstVerifiedPage)}</b></div>
+    </div>`;
+  }).join('');
+
+  $('bots').innerHTML = `<tr><th>Bot</th><th>Verified</th><th>Unverified</th><th>Fake</th><th>Last verified</th><th>Pages fetched (excl. fake)</th></tr>` +
+    data.bots.map((b) => `<tr><td>${esc(b.bot)}</td><td class="num">${b.verified || 0}</td><td class="num">${b.unverified || 0}</td><td class="num">${b.fake || 0}</td>
+      <td>${when(b.lastVerified)}</td><td class="pages">${b.pages.slice(0, 6).map((p) => `<span class="path">${esc(p.path)}</span> ×${p.hits}`).join('<br>') || '—'}</td></tr>`).join('');
+
+  const showFake = $('showFake').checked;
+  const rows = data.recent.filter((h) => showFake || h.check !== 'fake');
+  const items = [...rows.map((h) => ({ type: 'hit', at: h.at, h })), ...MARKERS.map((m) => ({ type: 'marker', at: m.at, m }))]
+    .sort((a, b) => b.at.localeCompare(a.at));
+  const oldest = rows.length ? rows[rows.length - 1].at : new Date().toISOString();
+  $('recent').innerHTML = `<tr><th>When</th><th>Bot</th><th>Check</th><th>Page</th><th>Status</th><th>IP</th></tr>` +
+    items.filter((i) => i.type === 'hit' || i.at >= oldest).map((i) => i.type === 'marker'
+      ? `<tr class="marker"><td>${when(i.m.at)}</td><td colspan="5">▸ ${esc(i.m.label)}</td></tr>`
+      : `<tr><td>${when(i.h.at)}</td><td>${esc(i.h.bot)}</td><td><span class="badge b-${esc(i.h.check)}">${esc(i.h.check)}</span></td>
+         <td class="path">${esc(i.h.path)}</td><td class="num">${esc(i.h.status)}</td><td class="path">${esc(i.h.ip)}</td></tr>`).join('');
+}
+
+$('refresh').onclick = load; $('days').onchange = load; $('showFake').onchange = load;
+load(); setInterval(load, 60000);
+</script>
+</body>
+</html>

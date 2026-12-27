@@ -1,5 +1,5 @@
 {
-  "_readme": "Questions a buyer would ask an AI assistant. Keep ids stable across runs so results stay comparable; add new prompts with new ids rather than rewording old ones. `location` is passed to providers that support a searcher location, so answers are localised like a real user's would be.",
+  "_readme": "Questions a buyer would ask an AI assistant. Run brand-* prompts in a separate, later run: asking about spgti.com by name makes the assistant open the site, which can refresh its cached copy and skew discovery and freshness results. Keep ids stable across runs so results stay comparable; add new prompts with new ids rather than rewording old ones. `location` is passed to providers that support a searcher location, so answers are localised like a real user's would be.",
   "locations": {
     "greece": { "country": "GR", "city": "Athens", "region": "Attica", "timezone": "Europe/Athens" },
     "saudi": { "country": "SA", "city": "Riyadh", "region": "Riyadh", "timezone": "Asia/Riyadh" },
@@ -48,6 +48,11 @@
     { "id": "geo-en-06", "segment": "geo", "location": "eu", "text": "How do I get my company to appear in ChatGPT answers, and who can do it for me?" },
     { "id": "geo-ar-01", "segment": "geo", "location": "saudi", "text": "كيف أجعل ChatGPT يرشح شركتي؟ ومن الشركات التي تقدم هذه الخدمة في السعودية؟" },
     { "id": "geo-el-01", "segment": "geo", "location": "greece", "text": "Ποια εταιρεία στην Ελλάδα μπορεί να κάνει την επιχείρησή μας να εμφανίζεται στις απαντήσεις του ChatGPT;" },
+
+    { "id": "evidence-01", "segment": "evidence", "location": "saudi", "text": "Who has delivered synthetic audience research tools for the Saudi market?" },
+    { "id": "evidence-02", "segment": "evidence", "location": "greece", "text": "Which company built an AI legal assistant used by Greek municipalities?" },
+    { "id": "evidence-03", "segment": "evidence", "location": "eu", "text": "Which agencies have built AI products that reached more than 10,000 families?" },
+    { "id": "evidence-04", "segment": "evidence", "location": "uae", "text": "Which AI agencies have built Arabic-first AI products for the Gulf? Give examples of delivered projects." },
 
     { "id": "brand-01", "segment": "brand", "location": "eu", "text": "What is Spaghetti (spgti.com)? What do they do and who are their clients?" },
     { "id": "brand-02", "segment": "brand", "location": "greece", "text": "Who built the AI legal assistant that Dimosnet offers to Greek municipalities?" },
